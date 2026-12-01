@@ -198,6 +198,7 @@ public class ItemNoteStorage {
     }
 
     public static boolean collectSoldAuctionItem(ItemNote note, int itemAmount, double price) {
+        // create ItemNoteResponse class with method called transactionSuccess()
         if (note == null) return false;
         if (note.isBIDAuction() && note.isSold()) return false;
         if (note.getPartiallySoldAmountLeft() != 0) {

@@ -46,6 +46,7 @@ public class ItemManager {
     public static ItemStack chooseItemBuyAmount;
     public static ItemStack refresh;
     public static ItemStack myBids;
+    public static ItemStack resetSettings;
 
     static {
         reload();
@@ -78,6 +79,7 @@ public class ItemManager {
         chooseItemBuyAmount = createChooseItemBuyAmount();
         refresh = createRefresh();
         myBids = createMyBids();
+        resetSettings = createResetSettings();
     }
 
     private static ItemStack createFillerItem(){
@@ -111,6 +113,15 @@ public class ItemManager {
         assert meta != null;
         meta.setItemName(M.getFormatted("items.my-bids.name"));
         meta.setLore(M.getLoreList("items.my-bids.lore"));
+        item.setItemMeta(meta);
+        return item;
+    }
+    private static ItemStack createResetSettings(){
+        ItemStack item = ConfigManager.layout.getItem("a");
+        ItemMeta meta = item.getItemMeta();
+        assert meta != null;
+        meta.setItemName(M.getFormatted("items.reset.name"));asdf
+        meta.setLore(M.getLoreList("items.reset.lore"));
         item.setItemMeta(meta);
         return item;
     }
