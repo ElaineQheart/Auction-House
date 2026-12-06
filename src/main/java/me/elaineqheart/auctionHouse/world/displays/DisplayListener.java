@@ -77,7 +77,7 @@ public class DisplayListener implements Listener {
             ItemNote note = UpdateDisplay.getNote(type, rank);
             if (note != null) {
                 p.playSound(p, Sound.UI_STONECUTTER_SELECT_RECIPE, 0.2f, 1);
-                AhConfiguration configuration = new AhConfiguration(0, AuctionHouseGUI.Sort.HIGHEST_PRICE, "", p, false);
+                AhConfiguration configuration = new AhConfiguration(0, AuctionHouseGUI.Sort.defaultSort(), "", p, false);
                 AuctionHouse.getGuiManager().openGUI(new AuctionViewGUI(note, configuration, 0, AhConfiguration.View.AUCTION_HOUSE), p);
             }
             //backwards compatibility for displays in unloaded chunks that are now loaded
@@ -119,7 +119,7 @@ public class DisplayListener implements Listener {
             ItemNote note = UpdateDisplay.getNote(type, rank);
             if (note != null) {
                 p.playSound(p, Sound.UI_STONECUTTER_SELECT_RECIPE, 0.2f, 1);
-                AhConfiguration configuration = new AhConfiguration(0, AuctionHouseGUI.Sort.HIGHEST_PRICE, "", p, false);
+                AhConfiguration configuration = new AhConfiguration(0, AuctionHouseGUI.Sort.defaultSort(), "", p, false);
                 AuctionHouse.getGuiManager().openGUI(new AuctionViewGUI(note, configuration, 0, AhConfiguration.View.AUCTION_HOUSE), p);
             }
         }

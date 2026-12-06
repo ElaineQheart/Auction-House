@@ -6,10 +6,7 @@ import me.elaineqheart.auctionHouse.data.persistentStorage.local.data.ConfigMana
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.UUID;
+import java.util.*;
 
 public class AhConfiguration {
 
@@ -103,6 +100,9 @@ public class AhConfiguration {
         this.whitelistLetter = letter;
         save(this);
     }
+    public List<Map<?, ?>> defaultWhitelist() {
+        return null;
+    }
     public int getMyCurrentPage() {return myCurrentPage;}
     public void setMyCurrentPage(int myCurrentPage) {this.myCurrentPage = myCurrentPage;}
     public MyAuctionsGUI.MySort getMyCurrentSort() {
@@ -124,7 +124,7 @@ public class AhConfiguration {
         save(this);
     }
     public AuctionHouseGUI.Sort getCurrentSort() {
-        if(currentSort == null) currentSort = AuctionHouseGUI.Sort.HIGHEST_PRICE;
+        if(currentSort == null) currentSort = AuctionHouseGUI.Sort.defaultSort();
         return currentSort;
     }
     public void setCurrentSort(AuctionHouseGUI.Sort currentSort) {

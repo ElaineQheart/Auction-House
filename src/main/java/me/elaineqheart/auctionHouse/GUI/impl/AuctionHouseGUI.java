@@ -44,7 +44,24 @@ public class AuctionHouseGUI extends InventoryGUI implements Runnable {
         HIGHEST_PRICE,
         LOWEST_PRICE,
         ENDING_SOON,
-        ALPHABETICAL
+        ALPHABETICAL;
+
+        public static Sort defaultSort() {
+            return HIGHEST_PRICE;
+        }
+
+        public static Sort nextSort(Sort input){
+            if(input.equals(Sort.HIGHEST_PRICE)) return Sort.LOWEST_PRICE;
+            if(input.equals(Sort.LOWEST_PRICE)) return Sort.ENDING_SOON;
+            if(input.equals(Sort.ENDING_SOON)) return Sort.ALPHABETICAL;
+            return Sort.HIGHEST_PRICE;
+        }
+        public static Sort previousSort(Sort input){
+            if(input.equals(Sort.ALPHABETICAL)) return Sort.ENDING_SOON;
+            if(input.equals(Sort.ENDING_SOON)) return Sort.LOWEST_PRICE;
+            if(input.equals(Sort.LOWEST_PRICE)) return Sort.HIGHEST_PRICE;
+            return Sort.ALPHABETICAL;
+        }
     }
 
     public AuctionHouseGUI(int page, Sort sort, String search, Player p, boolean isAdmin) {
@@ -163,7 +180,8 @@ public class AuctionHouseGUI extends InventoryGUI implements Runnable {
         for(int i = 0; i < places.size(); i++){
             for(int j = 0; j < places.get(i).length(); j+=2){
                 int slot = i*9+j/2;
-                switch (places.get(i).charAt(j)) {
+                char symbol = places.get(i).charAt(j);
+                switch (symbol) {
                     case '#' -> this.addButton(slot, fillerItem());
                     case 's' -> this.addButton(slot, searchOption());
                     case 'o' -> this.addButton(slot, sortButton());
@@ -174,17 +192,20 @@ public class AuctionHouseGUI extends InventoryGUI implements Runnable {
                         if (SettingManager.BINAuctions && SettingManager.BIDAuctions) this.addButton(slot, BINFilter());
                         else this.addButton(slot, fillerItem());
                     }
+                    case 'a' -> {
+                        if ( !(c.getCurrentSearch().isEmpty() && c.getCurrentSort().equals(Sort.defaultSort())) ) this.addButton(slot, resetSettings());
+                        else this.addButton(slot, fillerItem());
+                    }
                     case 'm' -> {
                         if (!c.isAdmin()) this.addButton(slot, myAuctions()); else this.addButton(slot, commandBlockInfo());
                     }
                     case '.', ' ' -> {}
                     default -> {
-                        String symbol = String.valueOf(places.get(i).charAt(j));
-                        this.addButton(slot, customButton(ConfigManager.layout.getItem(symbol),
+                        this.addButton(slot, customButton(ConfigManager.layout.getItem(String.valueOf(symbol)),
                             event -> {
-                            List<Map<?, ?>> whitelist = ConfigManager.categories.getCustomFile().getMapList(symbol);
+                            List<Map<?, ?>> whitelist = ConfigManager.categories.getCustomFile().getMapList(String.valueOf(symbol));
                                 if (!whitelist.isEmpty()) {
-                                    c.setWhitelist(whitelist, symbol);
+                                    c.setWhitelist(whitelist, String.valueOf(symbol));
                                     Sounds.click(event);
                                     update();
                                 }
@@ -297,8 +318,8 @@ public class AuctionHouseGUI extends InventoryGUI implements Runnable {
                 .creator(player -> ItemManager.getSort(c.getCurrentSort()))
                 .consumer(event -> {
                     Sounds.click(event);
-                    if(event.isRightClick()) c.setCurrentSort(previousSort(c.getCurrentSort()));
-                    else c.setCurrentSort(nextSort(c.getCurrentSort()));
+                    if(event.isRightClick()) c.setCurrentSort(Sort.previousSort(c.getCurrentSort()));
+                    else c.setCurrentSort(Sort.nextSort(c.getCurrentSort()));
                     c.setCurrentPage(0);
                     update();
                 });
@@ -320,24 +341,24 @@ public class AuctionHouseGUI extends InventoryGUI implements Runnable {
                     update();
                 });
     }
+    private InventoryButton resetSettings(){
+        return new InventoryButton()
+                .creator(player -> ItemManager.resetSettings)
+                .consumer(event -> {
+                    c.setCurrentSearch("");
+                    c.setCurrentSort(Sort.defaultSort());
+                    c.setCurrentPage(0);
+                    c.setWhitelist(c.defaultWhitelist(), null);
+                    Sounds.miau(event);
+                    update();
+                });
+    }
     private InventoryButton customButton(ItemStack item, Consumer<InventoryClickEvent> execute) {
         return new InventoryButton()
                 .creator(player -> item)
                 .consumer(execute);
     }
 
-    private Sort nextSort(Sort input){
-        if(input.equals(Sort.HIGHEST_PRICE)) return Sort.LOWEST_PRICE;
-        if(input.equals(Sort.LOWEST_PRICE)) return Sort.ENDING_SOON;
-        if(input.equals(Sort.ENDING_SOON)) return Sort.ALPHABETICAL;
-        return Sort.HIGHEST_PRICE;
-    }
-    private Sort previousSort(Sort input){
-        if(input.equals(Sort.ALPHABETICAL)) return Sort.ENDING_SOON;
-        if(input.equals(Sort.ENDING_SOON)) return Sort.LOWEST_PRICE;
-        if(input.equals(Sort.LOWEST_PRICE)) return Sort.HIGHEST_PRICE;
-        return Sort.ALPHABETICAL;
-    }
     private AhConfiguration.BINFilter nextBINFilter(AhConfiguration.BINFilter input) {
         if(input.equals(AhConfiguration.BINFilter.ALL)) return AhConfiguration.BINFilter.BIN_ONLY;
         if(input.equals(AhConfiguration.BINFilter.BIN_ONLY)) return AhConfiguration.BINFilter.AUCTIONS_ONLY;

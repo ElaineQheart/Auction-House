@@ -233,7 +233,7 @@ public class AuctionHouseCommand implements CommandExecutor, TabCompleter {
             // /ah admin
             if(p.hasPermission(SettingManager.permissionModerate) && strings.length > 0) {
                 if(strings.length == 1 && strings[0].equals(M.getFormatted("commands.admin"))) {
-                    AuctionHouse.getGuiManager().openGUI(new AuctionHouseGUI(0, AuctionHouseGUI.Sort.HIGHEST_PRICE, "", p, true), p);
+                    AuctionHouse.getGuiManager().openGUI(new AuctionHouseGUI(0, AuctionHouseGUI.Sort.defaultSort(), "", p, true), p);
                 } else if (strings.length < 4 && strings[0].equals(M.getFormatted("commands.ban"))) {
                     p.sendMessage(M.getFormatted("command-feedback.ban-usage"));
                 } else if (strings.length != 2 && strings[0].equals(M.getFormatted("commands.pardon"))) {

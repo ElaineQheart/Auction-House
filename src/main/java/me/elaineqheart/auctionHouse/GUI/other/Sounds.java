@@ -52,6 +52,9 @@ public class Sounds {
     public static void npcClick(Player p) {
         playSound(p, SettingManager.soundNPCClick, 0.5f, 1);
     }
+    public static void miau(InventoryClickEvent event) {
+        playSound(event, SettingManager.soundResetSettings, 0.5f, 1.2f);
+    }
 
     private static void playSound(InventoryClickEvent event, String soundName, float volume, float pitch) {
         playSound((Player) event.getWhoClicked(), soundName, volume, pitch);

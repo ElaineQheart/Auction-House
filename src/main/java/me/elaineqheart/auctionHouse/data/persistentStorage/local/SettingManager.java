@@ -55,6 +55,7 @@ public class SettingManager {
     public static String soundCloseBundle;
     public static String soundOpenBundle;
     public static String soundCreateAuction;
+    public static String soundResetSettings;
     public static String vaultCurrency;
 
     // displays
@@ -121,6 +122,7 @@ public class SettingManager {
             soundCloseBundle = layout.getString("sounds.close-bundle", "item.bundle.remove_one");
             soundOpenBundle = layout.getString("sounds.open-bundle", "item.bundle.drop_contents");
             soundCreateAuction = layout.getString("sounds.create-auction", "");
+            soundResetSettings = layout.getString("sounds.reset-settings", "entity.cat.ambient");
             loadDisplays(layout);
         });
     }

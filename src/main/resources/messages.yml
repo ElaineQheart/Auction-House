@@ -132,6 +132,10 @@ items:
   refresh:
     name: "§aRefresh"
     lore: "§7Click to refresh the menu"
+  reset:
+    name: "§aReset Settings"
+    lore: "§7Click to reset your auction
+      &n§7browsing settings except BIN filter"
   back-main-menu:
     name: "§aMain Menu"
     lore: "§7Click to go back!"

@@ -39,7 +39,20 @@ public class MyAuctionsGUI extends InventoryGUI implements Runnable{
         ALL_AUCTIONS,
         SOLD_ITEMS,
         EXPIRED_ITEMS,
-        ACTIVE_AUCTIONS
+        ACTIVE_AUCTIONS;
+
+        public static MySort nextMySort(MySort input){
+            if(input.equals(MySort.ALL_AUCTIONS)) return MySort.SOLD_ITEMS;
+            if(input.equals(MySort.SOLD_ITEMS)) return MySort.EXPIRED_ITEMS;
+            if(input.equals(MySort.EXPIRED_ITEMS)) return MySort.ACTIVE_AUCTIONS;
+            return MySort.ALL_AUCTIONS;
+        }
+        public static MySort previousMySort(MySort input){
+            if(input.equals(MySort.ACTIVE_AUCTIONS)) return MySort.EXPIRED_ITEMS;
+            if(input.equals(MySort.EXPIRED_ITEMS)) return MySort.SOLD_ITEMS;
+            if(input.equals(MySort.SOLD_ITEMS)) return MySort.ALL_AUCTIONS;
+            return MySort.ACTIVE_AUCTIONS;
+        }
     }
 
     public MyAuctionsGUI(AhConfiguration configuration) {
@@ -205,8 +218,8 @@ public class MyAuctionsGUI extends InventoryGUI implements Runnable{
                 .creator(player -> item)
                 .consumer(event -> {
                     Sounds.click(event);
-                    if(event.isRightClick()) c.setMyCurrentSort(previousSort(c.getMyCurrentSort()));
-                    else c.setMyCurrentSort(nextSort(c.getMyCurrentSort()));
+                    if(event.isRightClick()) c.setMyCurrentSort(MySort.previousMySort(c.getMyCurrentSort()));
+                    else c.setMyCurrentSort(MySort.nextMySort(c.getMyCurrentSort()));
                     c.setMyCurrentPage(0);
                     update();
                 });
@@ -231,19 +244,6 @@ public class MyAuctionsGUI extends InventoryGUI implements Runnable{
                     Sounds.click(event);
                     AuctionHouse.getGuiManager().openGUI(new MyBidsGUI(c, 0), c.getPlayer());
                 });
-    }
-
-    private MySort nextSort(MySort input){
-        if(input.equals(MySort.ALL_AUCTIONS)) return MySort.SOLD_ITEMS;
-        if(input.equals(MySort.SOLD_ITEMS)) return MySort.EXPIRED_ITEMS;
-        if(input.equals(MySort.EXPIRED_ITEMS)) return MySort.ACTIVE_AUCTIONS;
-        return MySort.ALL_AUCTIONS;
-    }
-    private MySort previousSort(MySort input){
-        if(input.equals(MySort.ACTIVE_AUCTIONS)) return MySort.EXPIRED_ITEMS;
-        if(input.equals(MySort.EXPIRED_ITEMS)) return MySort.SOLD_ITEMS;
-        if(input.equals(MySort.SOLD_ITEMS)) return MySort.ALL_AUCTIONS;
-        return MySort.ACTIVE_AUCTIONS;
     }
 
     private InventoryButton nextPage(){

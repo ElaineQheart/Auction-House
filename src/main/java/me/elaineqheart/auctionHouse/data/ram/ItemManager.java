@@ -120,7 +120,7 @@ public class ItemManager {
         ItemStack item = ConfigManager.layout.getItem("a");
         ItemMeta meta = item.getItemMeta();
         assert meta != null;
-        meta.setItemName(M.getFormatted("items.reset.name"));asdf
+        meta.setItemName(M.getFormatted("items.reset.name"));
         meta.setLore(M.getLoreList("items.reset.lore"));
         item.setItemMeta(meta);
         return item;

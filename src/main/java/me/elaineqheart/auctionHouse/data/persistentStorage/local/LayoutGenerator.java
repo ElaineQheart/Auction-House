@@ -42,6 +42,7 @@ public class LayoutGenerator {
         c.set("i", new ItemStack(Material.PAPER));
         c.set("f", new ItemStack(Material.POWERED_RAIL));
         c.set("d", new ItemStack(Material.GOLDEN_CARROT));
+        c.set("a", new ItemStack(Material.ANVIL));
         c.set("bin-filter-bin", new ItemStack(Material.GOLD_INGOT));
         c.set("bin-filter-auctions", new ItemStack(Material.GOLD_BLOCK));
         c.set("locked-slot", new ItemStack(Material.BARRIER));
@@ -87,15 +88,25 @@ public class LayoutGenerator {
                 "# . . . . . . . #",
                 "# . . . . . . . #",
                 "# # # # # # # # #",
-                "s o # p r n # # m"))) {
+                "s o # p r n # # m")) ||
+                Objects.equals(c.getList("ah-layout"), Arrays.asList(
+                        "# # # # # # # # #",
+                        "# . . . . . . . #",
+                        "# . . . . . . . #",
+                        "# . . . . . . . #",
+                        "# # # # # # # # #",
+                        "s o # p r n # f m"))) {
+
+            c.set("a", new ItemStack(Material.ANVIL));
             c.set("ah-layout", Arrays.asList(
                     "# # # # # # # # #",
                     "# . . . . . . . #",
                     "# . . . . . . . #",
                     "# . . . . . . . #",
                     "# # # # # # # # #",
-                    "s o # p r n # f m"));
+                    "s o a p r n # f m"));
         }
+
 
         if (Objects.equals(c.getList("my-ah-layout"), Arrays.asList(
                 "# # # # # # # # #",
