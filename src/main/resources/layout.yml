@@ -42,3 +42,6 @@ displays:
       glass: "WHITE_STAINED_GLASS"
       base: "CHISELED_TUFF"
       sign: "DARK_OAK_WALL_SIGN"
+
+# You can replace any character with another or even remove a line to change the layout.
+# The spaces between the characters are there to make it clearer. The characters are defined down below.

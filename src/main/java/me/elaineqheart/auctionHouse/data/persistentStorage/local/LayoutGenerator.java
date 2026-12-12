@@ -17,7 +17,7 @@ public class LayoutGenerator {
                 "# . . . . . . . #",
                 "# . . . . . . . #",
                 "# # # # # # # # #",
-                "s o # p r n # f m"));
+                "s o a p r n # f m"));
         c.set("my-ah-layout", Arrays.asList(
                 "# # # # # # # # #",
                 "# . . . . . . . #",

@@ -307,7 +307,9 @@ public class AuctionHouseCommand implements CommandExecutor, TabCompleter {
 
 
                     if(strings[1].equals(M.getFormatted("commands.npc"))) {
-                        if(strings.length < 4) {
+                        List<String> displayTypes = List.of(M.getFormatted("commands.north"), M.getFormatted("commands.east"),
+                                M.getFormatted("commands.south"), M.getFormatted("commands.west"));
+                        if(strings.length < 4 || !displayTypes.contains(strings[3])) {
                             p.sendMessage(M.getFormatted("command-feedback.npc-usage"));
                             return true;
                         }
@@ -455,56 +457,55 @@ public class AuctionHouseCommand implements CommandExecutor, TabCompleter {
                 }
             }
         } else if (strings.length == 2 && strings[0].equals(M.getFormatted("commands.summon"))) {
-            List<String> summonTypes = new ArrayList<>(List.of(new String[]{M.getFormatted("commands.npc"),
-                    M.getFormatted("commands.display")}));
+            String[] summonTypes = new String[]{M.getFormatted("commands.npc"),
+                    M.getFormatted("commands.display")};
             for (String p : summonTypes) {
                 if (p.indexOf(strings[1]) == 0) {
                     params.add(p);
                 }
             }
         } else if (strings.length == 2 && strings[0].equals(M.getFormatted("commands.blacklist"))) {
-            List<String> summonTypes = new ArrayList<>(List.of(new String[]{M.getFormatted("commands.add"),
-                    M.getFormatted("commands.undo")}));
+            String[] summonTypes = new String[]{M.getFormatted("commands.add"),
+                    M.getFormatted("commands.undo")};
             for (String p : summonTypes) {
                 if (p.indexOf(strings[1]) == 0) {
                     params.add(p);
                 }
             }
         } else if (strings.length == 3 && strings[0].equals(M.getFormatted("commands.summon")) && strings[1].equals(M.getFormatted("commands.display"))) {
-            List<String> displayTypes = new ArrayList<>(List.of(new String[]{M.getFormatted("commands.highest_price"),
-                    M.getFormatted("commands.ending_soon")}));
+            String[] displayTypes = new String[]{M.getFormatted("commands.highest_price"), M.getFormatted("commands.ending_soon")};
             for (String p : displayTypes) {
                 if (p.indexOf(strings[2]) == 0){
                     params.add(p);
                 }
             }
         } else if (strings.length == 3 && strings[0].equals(M.getFormatted("commands.summon")) && strings[1].equals(M.getFormatted("commands.npc"))) {
-            List<String> displayTypes = new ArrayList<>(List.of(new String[]{M.getFormatted("commands.facing")}));
+            String[] displayTypes = new String[]{M.getFormatted("commands.facing")};
             for (String p : displayTypes) {
                 if (p.indexOf(strings[2]) == 0) {
                     params.add(p);
                 }
             }
         } else if (strings.length == 3 && strings[0].equals(M.getFormatted("commands.blacklist")) && strings[1].equals(M.getFormatted("commands.add"))) {
-            List<String> displayTypes = new ArrayList<>(List.of(new String[]{M.getFormatted("commands.exact"),
+            String[] displayTypes = new String[]{M.getFormatted("commands.exact"),
                     M.getFormatted("commands.material"), M.getFormatted("commands.name_contains"),
                     M.getFormatted("commands.contains_lore"), M.getFormatted("commands.item_model"),
-                    M.getFormatted("commands.custom_model_data"), M.getFormatted("commands.all")}));
+                    M.getFormatted("commands.custom_model_data"), M.getFormatted("commands.all")};
             for (String p : displayTypes) {
                 if (p.indexOf(strings[2]) == 0){
                     params.add(p);
                 }
             }
         } else if (strings.length == 4 && strings[0].equals(M.getFormatted("commands.summon")) && strings[1].equals(M.getFormatted("commands.npc"))) {
-            List<String> displayTypes = new ArrayList<>(List.of(new String[]{M.getFormatted("commands.north"), M.getFormatted("commands.east"),
-                    M.getFormatted("commands.south"), M.getFormatted("commands.west")}));
+            String[] displayTypes = new String[]{M.getFormatted("commands.north"), M.getFormatted("commands.east"),
+                    M.getFormatted("commands.south"), M.getFormatted("commands.west")};
             for (String p : displayTypes) {
                 if (p.indexOf(strings[3]) == 0) {
                     params.add(p);
                 }
             }
         } else if (strings.length == 2 && strings[0].equals(M.getFormatted("commands.test"))) {
-            List<String> summonTypes = new ArrayList<>(List.of(new String[]{M.getFormatted("commands.save-item-to-layout-file")}));
+            String[] summonTypes = new String[]{M.getFormatted("commands.save-item-to-layout-file")};
             for (String p : summonTypes) {
                 if (p.indexOf(strings[1]) == 0) {
                     params.add(p);
