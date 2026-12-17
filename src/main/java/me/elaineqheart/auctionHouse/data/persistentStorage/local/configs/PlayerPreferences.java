@@ -32,8 +32,11 @@ public class PlayerPreferences extends Config {
 
     public void saveInstance(UUID player, AhConfiguration c) {
         if(c == null || getCustomFile() == null) return;
-        Gson gson = getGson();
-        getCustomFile().set("players." + player + ".configuration", gson.toJson(c));
+        String path = "players." + player + ".configuration";
+        String json = getGson().toJson(c);
+        // saving rewrites the whole file on the main thread, so skip it when nothing changed
+        if (json.equals(getCustomFile().getString(path))) return;
+        getCustomFile().set(path, json);
         save();
     }
     public void loadInstance(Player p) {
