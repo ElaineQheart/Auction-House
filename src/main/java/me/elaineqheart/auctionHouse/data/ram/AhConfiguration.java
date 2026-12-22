@@ -12,18 +12,18 @@ public class AhConfiguration {
 
     private static final HashMap<Player, AhConfiguration> currentConfigurations = new HashMap<>();
 
-    private int currentPage;
+    private transient int currentPage;
     private AuctionHouseGUI.Sort currentSort;
     private String currentSearch;
-    private UUID currentPlayer;
-    private boolean isAdmin;
-    private View view;
-    private MyAuctionsGUI.MySort myCurrentSort;
-    private int myCurrentPage;
-    private List<Map<?, ?>> whitelist;
+    private transient UUID currentPlayer;
+    private transient boolean isAdmin;
+    private transient View view;
+    private transient MyAuctionsGUI.MySort myCurrentSort;
+    private transient int myCurrentPage;
+    private transient List<Map<?, ?>> whitelist;
     private String whitelistLetter;
     private BINFilter binFilter;
-    private boolean close;
+    private transient boolean close;
 
     public AhConfiguration(int currentPage, AuctionHouseGUI.Sort currentSort, String currentSearch, Player currentPlayer, boolean isAdmin) {
         this.currentPage = currentPage;
@@ -51,7 +51,11 @@ public class AhConfiguration {
     public enum BINFilter {
         ALL,
         BIN_ONLY,
-        AUCTIONS_ONLY
+        AUCTIONS_ONLY;
+
+        public static BINFilter defaultFilter() {
+            return ALL;
+        }
     }
 
     public static AhConfiguration getInstance(Player p) {
@@ -80,14 +84,14 @@ public class AhConfiguration {
             configuration.currentSort = currentSort;
             configuration.currentSearch = currentSearch;
             configuration.whitelistLetter = whitelistLetter;
-            if(binFilter != BINFilter.ALL )configuration.binFilter = binFilter;
+            configuration.binFilter = binFilter;
             return configuration;
         }
 
     }
 
     public BINFilter getBinFilter() {
-        if(binFilter == null) binFilter = BINFilter.ALL;
+        if(binFilter == null) binFilter = BINFilter.defaultFilter();
         return binFilter;
     }
     public void setBinFilter(BINFilter binFilter) {
