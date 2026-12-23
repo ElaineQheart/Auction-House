@@ -4,6 +4,7 @@ import me.elaineqheart.auctionHouse.AuctionHouse;
 import me.elaineqheart.auctionHouse.GUI.impl.AuctionHouseGUI;
 import me.elaineqheart.auctionHouse.GUI.impl.AuctionViewGUI;
 import me.elaineqheart.auctionHouse.GUI.impl.CancelAuctionGUI;
+import me.elaineqheart.auctionHouse.GUI.impl.CollectExpiredItemGUI;
 import me.elaineqheart.auctionHouse.GUI.impl.CollectSoldItemGUI;
 import me.elaineqheart.auctionHouse.GUI.other.Sounds;
 import me.elaineqheart.auctionHouse.data.StringUtils;
@@ -224,10 +225,14 @@ public class AuctionHouseCommand implements CommandExecutor, TabCompleter {
                 configuration.setShouldClose(true);
                 if(!note.getPlayerUUID().equals(p.getUniqueId())) {
                     AuctionHouse.getGuiManager().openGUI(new AuctionViewGUI(note, configuration, 0, AhConfiguration.View.AUCTION_HOUSE), p);
-                } else if(!note.isSold()) {
-                    AuctionHouse.getGuiManager().openGUI(new CancelAuctionGUI(note, configuration, AhConfiguration.View.MY_AUCTIONS), p);
-                } else {
+                } else if(note.isSold() || note.isExpired() && note.hasBidHistory() && note.getAdminMessage() == null) {
                     AuctionHouse.getGuiManager().openGUI(new CollectSoldItemGUI(note, configuration, AhConfiguration.View.MY_AUCTIONS), p);
+                } else if(note.isExpired()) {
+                    AuctionHouse.getGuiManager().openGUI(new CollectExpiredItemGUI(note, configuration), p);
+                } else if(note.isBIDAuction()) {
+                    AuctionHouse.getGuiManager().openGUI(new AuctionViewGUI(note, configuration, 0, AhConfiguration.View.MY_AUCTIONS), p);
+                } else {
+                    AuctionHouse.getGuiManager().openGUI(new CancelAuctionGUI(note, configuration, AhConfiguration.View.MY_AUCTIONS), p);
                 }
             }
             // /ah admin
