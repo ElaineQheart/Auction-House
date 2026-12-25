@@ -109,7 +109,7 @@ public class CancelAuctionGUI extends InventoryGUI implements Runnable{
                         return;
                     }
                     //ItemNote test = NoteStorage.getNote(note.getNoteID().toString());
-                    if (note.isSold()) {
+                    if (note.isSold() || note.hasBidHistory()) {
                         p.sendMessage(M.getFormatted("chat.already-sold2"));
                         Sounds.villagerDeny(event);
                         return;
