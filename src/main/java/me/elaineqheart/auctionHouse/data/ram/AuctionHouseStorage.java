@@ -48,9 +48,8 @@ public class AuctionHouseStorage {
         updateSortedLists();
     }
 
-    public static void set(ItemNote[] notes) {
+    public static void setup(ItemNote[] notes) {
         clear();
-        //Arrays.asList() links them
         for(ItemNote note : notes) {
             if(note == null) continue;
             addToLists(note);
@@ -60,37 +59,38 @@ public class AuctionHouseStorage {
     }
 
     private static void clear() {
-        notes.clear();
         itemNotes.clear();
         sortedHighestPrice.clear();
         sortedTimeLeft.clear();
         sortedAlphabetical.clear();
+        sortedBids.clear();
+        sortedPlayers.clear();
+        notes.clear();
     }
 
-    public static void remove(ItemNote item) {
+    public static void deleteNote(ItemNote item) {
         removeFromLists(item.getNoteID());
-        if(!item.isBIDAuction() || !item.hasBidHistory()) notes.remove(item.getNoteID());
     }
 
-    public static boolean canCollectBid(ItemNote item, UUID player) {return !item.getClaimedPlayers().contains(player);}
+    public static boolean canStillCollectBid(UUID player, ItemNote note) {return !note.getClaimedPlayers().contains(player);}
 
     public static void removeBidFromMemory(UUID player, UUID noteID) {
         if(sortedBids.containsKey(player)) sortedBids.get(player).remove(noteID);
         if(sortedPlayers.containsKey(noteID)) {
             sortedPlayers.get(noteID).remove(player);
-            checkRemove(noteID);
+            checkRemoveBidAuction(noteID);
         }
     }
-    public static void checkRemove(UUID noteID) {
-        if(!notes.get(noteID).isBIDAuction()) return;
-        if(sortedPlayers.containsKey(noteID) && sortedPlayers.get(noteID).isEmpty() && notes.get(noteID).isSold()) {
+    public static void checkRemoveBidAuction(UUID noteID) {
+        if(!notes.get(noteID).isBIDAuction() || !notes.get(noteID).isSold()) return;
+        if(sortedPlayers.containsKey(noteID) && sortedPlayers.get(noteID).isEmpty()) {
             sortedPlayers.remove(noteID);
             sortedBids.remove(notes.get(noteID).getPlayerUUID());
             removeFromLists(noteID);
         }
     }
 
-    public static List<ItemNote> getAll() {
+    public static List<ItemNote> getAllToSavePersistently() {
         return itemNotes.stream().map(notes::get).toList(); //keep order
     }
 
@@ -152,13 +152,11 @@ public class AuctionHouseStorage {
     }
 
     private static void updateBids() {
-        sortedBids.clear();
-        sortedPlayers.clear();
         for(UUID noteID : itemNotes) {
             ItemNote note = notes.get(noteID);
             if (!note.isBIDAuction()) continue;
             for(UUID playerID : note.getBidders()) {
-                if(canCollectBid(note, playerID)) addBid(playerID, note.getNoteID());
+                if(canStillCollectBid(playerID, note)) addBid(playerID, note.getNoteID());
             }
         }
     }

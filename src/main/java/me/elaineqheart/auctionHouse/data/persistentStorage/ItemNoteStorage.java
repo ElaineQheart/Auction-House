@@ -140,7 +140,7 @@ public class ItemNoteStorage {
     }
 
     public static void purge() {
-        for (ItemNote note : AuctionHouseStorage.getAll()) {
+        for (ItemNote note : AuctionHouseStorage.getAllToSavePersistently()) {
             ConfigManager.transactionLogger.logPurge(
                     note.getPlayerName(),
                     note.getItemName(),
@@ -212,10 +212,11 @@ public class ItemNoteStorage {
                 setBuyerName(note, null, null);
             }
         } else {
-            if (!note.isBIDAuction()) deleteNote(note);
-            else {
+            if (!note.isBIDAuction()) {
+                deleteNote(note);
+            } else {
                 note.setSold(true);
-                AuctionHouseStorage.checkRemove(note.getNoteID());
+                AuctionHouseStorage.checkRemoveBidAuction(note.getNoteID());
             }
         }
         saveNotesWithoutCheck();
