@@ -13,7 +13,7 @@ public class AhConfigurationListener implements Listener {
     @EventHandler
     public void onPlayerQuit(PlayerQuitEvent event) {
         Player p = event.getPlayer();;
-        ConfigManager.playerPreferences.saveInstance(p.getUniqueId(), AhConfiguration.getInstance(p));
+        ConfigManager.playerPreferences.saveInstance(p.getUniqueId(), AhConfiguration.getInstance(p), true);
         AhConfiguration.removeInstance(p);
     }
 

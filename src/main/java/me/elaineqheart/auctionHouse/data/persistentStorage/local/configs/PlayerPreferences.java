@@ -34,7 +34,7 @@ public class PlayerPreferences extends Config {
         return !current;
     }
 
-    public void saveInstance(UUID player, AhConfiguration c) {
+    public void saveInstance(UUID player, AhConfiguration c, boolean shouldSave) {
         if (c == null || getCustomFile() == null) return;
         String playerPath = "players." + player;
         String configurationPath = playerPath + ".configuration";
@@ -42,13 +42,13 @@ public class PlayerPreferences extends Config {
         if (json.equals("{}") && hasAnnouncementsEnabled(player)) {
             if (getCustomFile().contains(playerPath)) {
                 getCustomFile().set(playerPath, null);
-                save();
+                if (shouldSave) save();
             }
             return;
         }
         if (json.equals(getCustomFile().getString(configurationPath))) return;
         getCustomFile().set(configurationPath, json);
-        save();
+        if (shouldSave) save();
     }
 
     public void loadInstance(Player p) {
@@ -61,8 +61,9 @@ public class PlayerPreferences extends Config {
     public void disable() {
         if (getCustomFile() == null) return;
         for(Player p : Bukkit.getOnlinePlayers()) {
-            saveInstance(p.getUniqueId(), AhConfiguration.getInstance(p));
+            saveInstance(p.getUniqueId(), AhConfiguration.getInstance(p), false);
         }
+        save();
     }
 
     private void backwardsCompatibility() {
@@ -74,7 +75,7 @@ public class PlayerPreferences extends Config {
         ConfigurationSection conf = getCustomFile().getConfigurationSection("players");
         if (conf == null) return;
         for (String uuid : conf.getKeys(false)) {
-            saveInstance(UUID.fromString(uuid), GSON.fromJson(getCustomFile().getString("players." + uuid + ".configuration"), AhConfiguration.class));
+            saveInstance(UUID.fromString(uuid), GSON.fromJson(getCustomFile().getString("players." + uuid + ".configuration"), AhConfiguration.class), false);
         }
         save();
     }
