@@ -1,11 +1,7 @@
 package me.elaineqheart.auctionHouse.commands;
 
 import me.elaineqheart.auctionHouse.AuctionHouse;
-import me.elaineqheart.auctionHouse.GUI.impl.AuctionHouseGUI;
-import me.elaineqheart.auctionHouse.GUI.impl.AuctionViewGUI;
-import me.elaineqheart.auctionHouse.GUI.impl.CancelAuctionGUI;
-import me.elaineqheart.auctionHouse.GUI.impl.CollectExpiredItemGUI;
-import me.elaineqheart.auctionHouse.GUI.impl.CollectSoldItemGUI;
+import me.elaineqheart.auctionHouse.GUI.impl.*;
 import me.elaineqheart.auctionHouse.GUI.other.Sounds;
 import me.elaineqheart.auctionHouse.data.StringUtils;
 import me.elaineqheart.auctionHouse.data.persistentStorage.ItemNoteStorage;
@@ -215,24 +211,22 @@ public class AuctionHouseCommand implements CommandExecutor, TabCompleter {
                 }
                 return true;
             }
-            if(strings.length == 2 && strings[0].equals("view")) {
+            if (strings.length == 2 && strings[0].equals("view")) {
                 ItemNote note = AuctionHouseStorage.getNote(UUID.fromString(strings[1]));
-                if(note == null
-                    || !note.getPlayerUUID().equals(p.getUniqueId()) && !note.isTheoreticallyOnAuction()
-                    || note.getPlayerUUID().equals(p.getUniqueId()) && (note.getBuyerName() == null || note.getBuyerName().isEmpty())) return true;
+                if (note == null
+                    || !note.getPlayerUUID().equals(p.getUniqueId()) && !note.isBIDAuction()
+                    || note.getPlayerUUID().equals(p.getUniqueId()) && note.isBIDAuction() && !note.isSold()) return true;
                 Sounds.click(p);
                 AhConfiguration configuration = AhConfiguration.getInstance(p).setPlayer(p.getUniqueId());
                 configuration.setShouldClose(true);
-                if(!note.getPlayerUUID().equals(p.getUniqueId())) {
-                    AuctionHouse.getGuiManager().openGUI(new AuctionViewGUI(note, configuration, 0, AhConfiguration.View.AUCTION_HOUSE), p);
-                } else if(note.isSold() || note.isExpired() && note.hasBidHistory() && note.getAdminMessage() == null) {
+                if (!note.getPlayerUUID().equals(p.getUniqueId())) {
+                    if(note.isExpired()) {
+                        AuctionHouse.getGuiManager().openGUI(new EndedAuctionGUI(note, configuration, AhConfiguration.View.AUCTION_HOUSE), p);
+                    } else {
+                        AuctionHouse.getGuiManager().openGUI(new AuctionViewGUI(note, configuration, 0, AhConfiguration.View.AUCTION_HOUSE), p);
+                    }
+                } else if (note.isSold() || note.isExpired() && note.hasBidHistory() && note.getAdminMessage() == null) {
                     AuctionHouse.getGuiManager().openGUI(new CollectSoldItemGUI(note, configuration, AhConfiguration.View.MY_AUCTIONS), p);
-                } else if(note.isExpired()) {
-                    AuctionHouse.getGuiManager().openGUI(new CollectExpiredItemGUI(note, configuration), p);
-                } else if(note.isBIDAuction()) {
-                    AuctionHouse.getGuiManager().openGUI(new AuctionViewGUI(note, configuration, 0, AhConfiguration.View.MY_AUCTIONS), p);
-                } else {
-                    AuctionHouse.getGuiManager().openGUI(new CancelAuctionGUI(note, configuration, AhConfiguration.View.MY_AUCTIONS), p);
                 }
             }
             // /ah admin
