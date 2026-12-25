@@ -5,7 +5,7 @@ plugins {
 }
 
 group = "me.elaineqheart"
-version = "1.5.8"
+version = "1.5.9"
 
 repositories {
     mavenCentral()
@@ -49,7 +49,8 @@ tasks.named("shadowJar") {
     archiveVersion.set(version)
     relocate("net.kyori.adventure", "me.elaineqheart.auctionHouse.libs.adventure")
     relocate("space.arim.morepaperlib", "me.elaineqheart.auctionHouse.libs.morepaperlib")
-    destinationDirectory.set(file("/home/elaine/Elaine/minecraft/programming/MC_test_servers/1.21.5_paper/plugins"))
+    destinationDirectory.set(file("/home/elaine/_elaine/minecraft/testing-servers/26.3 paper/plugins/"))
+    //destinationDirectory.set(file("/home/elaine/Elaine/minecraft/programming/MC_test_servers/1.21.5_paper/plugins"))
     //destinationDirectory.set(file("/home/elaine/Elaine/minecraft/programming/MC_test_servers/26.2_spigot/plugins"))
     //destinationDirectory.set(file("/home/elaine/Elaine/minecraft/programming/MC_test_servers/1.21.11_purpur/plugins"))
     //destinationDirectory.set(file("/home/elaine/Elaine/minecraft/programming/MC_test_servers/26.1.2_folia/plugins"))
