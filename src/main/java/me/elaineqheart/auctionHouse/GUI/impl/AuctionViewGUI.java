@@ -41,6 +41,14 @@ public class AuctionViewGUI extends InventoryGUI implements Runnable{
     @Override
     public void run() {
         if (this.getInventory().getViewers().isEmpty()) return;
+        if (note.isBIDAuction() && note.isExpired()) {
+            if (note.getPlayerUUID().equals(c.getPlayer().getUniqueId())) {
+                AuctionHouse.getGuiManager().openGUI(new CollectSoldItemGUI(note, c, goBackTo), c.getPlayer());
+            } else {
+                AuctionHouse.getGuiManager().openGUI(new EndedAuctionGUI(note, c, goBackTo), c.getPlayer());
+            }
+            return;
+        }
         decorate(c.getPlayer());
         AuctionHouse.getScheduler().entitySpecificScheduler(c.getPlayer()).runDelayed(this, null, TaskManager.GUIUpdateTick);
     }
