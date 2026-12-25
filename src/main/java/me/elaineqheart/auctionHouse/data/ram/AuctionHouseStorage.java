@@ -83,7 +83,7 @@ public class AuctionHouseStorage {
     }
     public static void checkRemoveBidAuction(UUID noteID) {
         if(!notes.get(noteID).isBIDAuction() || !notes.get(noteID).isSold()) return;
-        if(sortedPlayers.containsKey(noteID) && sortedPlayers.get(noteID).isEmpty()) {
+        if(!sortedPlayers.containsKey(noteID) || sortedPlayers.get(noteID).isEmpty()) {
             sortedPlayers.remove(noteID);
             sortedBids.remove(notes.get(noteID).getPlayerUUID());
             removeFromLists(noteID);
