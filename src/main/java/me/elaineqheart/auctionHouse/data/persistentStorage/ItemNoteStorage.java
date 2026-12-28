@@ -232,7 +232,9 @@ public class ItemNoteStorage {
     public static boolean claimEndedAuctionItem(Player p, ItemNote note) {
         //check synchronously when using database
 
-        removeBidFromMemory(p, note);
+        ItemNote current = AuctionHouseStorage.getNote(note.getNoteID()); //the note could be outdated after a reload
+        if (current == null || !current.canClaimBid(p.getUniqueId())) return false;
+        removeBidFromMemory(p, current);
         saveNotesWithoutCheck();
         return true;
     }
