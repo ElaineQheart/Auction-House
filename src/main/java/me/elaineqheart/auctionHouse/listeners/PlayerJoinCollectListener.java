@@ -29,8 +29,8 @@ public class PlayerJoinCollectListener implements Listener {
         if (!note.isBIDAuction() && !note.isSold()) return;
         if (note.isBIDAuction()) {
             if (note.isSold() || !note.isExpired() || !note.hasBidHistory()) return;
+            if (!(note.getAdminMessage() == null || note.getAdminMessage().isEmpty())) return;
         }
-        if (!(note.getAdminMessage() == null || note.getAdminMessage().isEmpty())) return;
         int amount = note.getItem().getAmount() - note.getPartiallySoldAmountLeft();
         String message = M.getFormatted("chat.sold-message.auto-collect", note.getSoldPrice(),
                 "%buyer%", M.formatBuyer(note.getBuyerName(), note.getBuyerUUID()),

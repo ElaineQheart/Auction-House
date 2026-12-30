@@ -112,7 +112,7 @@ public class CollectExpiredItemGUI extends InventoryGUI {
                         return;
                     }
 
-                    if (current.getAdminMessage() != null && !current.getAdminMessage().isEmpty()) { // expired by a moderator
+                    if (current.getAdminMessage() != null && !current.getAdminMessage().isEmpty()) {
                         if (withdrawItem.equals(ItemManager.createDirt())) {
                             p.sendMessage(M.getFormatted("chat.deleted-auction-by-admin", "%reason%", current.getAdminMessage()));
                             p.closeInventory();
@@ -121,6 +121,7 @@ public class CollectExpiredItemGUI extends InventoryGUI {
                             p.sendMessage(M.getFormatted("chat.expired-auction-by-admin", "%reason%", current.getAdminMessage()));
                             p.closeInventory();
                             p.getInventory().addItem(withdrawItem);
+                            Sounds.breakWood(event);
                             Sounds.experience(event);
                         }
                     } else {

@@ -100,9 +100,9 @@ public class CollectSoldItemGUI extends InventoryGUI {
                     }
                     String message = M.getFormatted("chat.collect-sold-auction", getProfit(price),
                             "%amount%", String.valueOf(item.getAmount()),
-                            "%item%", current.getItemName());
+                            "%item%", note.getItemName());
 
-                    boolean success = collectSoldAuction(p, current, item.getAmount(), price);
+                    boolean success = collectSoldAuction(p, note, item.getAmount(), price);
 
                     if (!success) {
                         Sounds.villagerDeny(event);
