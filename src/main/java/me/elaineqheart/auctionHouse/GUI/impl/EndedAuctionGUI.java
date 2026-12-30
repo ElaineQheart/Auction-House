@@ -133,6 +133,11 @@ public class EndedAuctionGUI extends InventoryGUI implements Runnable{
                         Sounds.villagerDeny(event);
                         return;
                     }
+                    if (!test.canClaimBid(p.getUniqueId())) {
+                        p.sendMessage(M.getFormatted("chat.non-existent2"));
+                        Sounds.villagerDeny(event);
+                        return;
+                    }
                     ItemStack item = note.getItem();
                     String message = M.getFormatted("chat.claim-auction",
                             "%item%", note.getItemName(),
