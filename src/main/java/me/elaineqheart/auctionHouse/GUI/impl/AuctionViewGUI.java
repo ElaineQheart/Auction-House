@@ -303,21 +303,21 @@ public class AuctionViewGUI extends InventoryGUI implements Runnable{
                 .creator(player -> ItemManager.cancelAuction)
                 .consumer(event -> {
                     Player p = (Player) event.getWhoClicked();
-                    //check if inventory is full
+                    ItemNote current = AuctionHouseStorage.getNote(note.getNoteID());
                     if(p.getInventory().firstEmpty() == -1){
                         p.sendMessage(M.getFormatted("chat.inventory-full"));
                         Sounds.villagerDeny(event);
                         return;
                     }
-                    if (note.hasBidHistory()) {
+                    if (current.hasBidHistory()) {
                         p.sendMessage(M.getFormatted("chat.already-sold3"));
                         Sounds.villagerDeny(event);
                         return;
                     }
                     Sounds.experience(event);
                     Sounds.breakWood(event);
-                    p.getInventory().addItem(note.getItem());
-                    ItemNoteStorage.deleteCancelNote(note);
+                    p.getInventory().addItem(current.getItem());
+                    ItemNoteStorage.deleteCancelNote(current);
                     AuctionHouse.getGuiManager().openGUI(p, c, goBackTo);
                     p.sendMessage(M.getFormatted("chat.auction-canceled"));
                 });

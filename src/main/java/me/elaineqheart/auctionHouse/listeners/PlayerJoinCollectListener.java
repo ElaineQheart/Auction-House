@@ -26,13 +26,16 @@ public class PlayerJoinCollectListener implements Listener {
     }
 
     public static void collectSoldItem(ItemNote note, Player p) {
-        if (!note.isSold() && !(note.isBIDAuction() && note.hasBidHistory() && note.isExpired())) return;
+        if (!note.isBIDAuction() && !note.isSold()) return;
+        if (note.isBIDAuction() && note.isSold()) return;
+        if (note.isBIDAuction() && note.isExpired() && !note.hasBidHistory()) return;
+        if (!(note.getAdminMessage() == null || note.getAdminMessage().isEmpty())) return;
         int amount = note.getItem().getAmount() - note.getPartiallySoldAmountLeft();
         String message = M.getFormatted("chat.sold-message.auto-collect", note.getSoldPrice(),
                 "%buyer%", M.formatBuyer(note.getBuyerName(), note.getBuyerUUID()),
                 "%item%", note.getItemName(),
                 "%amount%", String.valueOf(amount));
-        boolean success = CollectSoldItemGUI.collectSoldAuction(p, note.getNoteID(), amount, note.getSoldPrice());
+        boolean success = CollectSoldItemGUI.collectSoldAuction(p, note, amount, note.getSoldPrice());
         if (!success || !p.isOnline()) return;
         if (SettingManager.soldMessageEnabled) p.sendMessage(message);
     }

@@ -88,18 +88,18 @@ public class ConfirmBuyGUI extends InventoryGUI{
                         return;
                     }
 
-                    ItemNote test = AuctionHouseStorage.getNote(note.getNoteID());
-                    if (test == null) {
+                    ItemNote current = AuctionHouseStorage.getNote(note.getNoteID());
+                    if (current == null) {
                         p.sendMessage(M.getFormatted("chat.non-existent2"));
                         Sounds.villagerDeny(event);
                         return;
                     }
-                    if (!test.isTheoreticallyOnAuction() || test.getCurrentAmount() < item.getAmount()) {
+                    if (!current.isTheoreticallyOnAuction() || current.getCurrentAmount() < item.getAmount()) {
                         p.sendMessage(M.getFormatted("chat.already-sold2"));
                         Sounds.villagerDeny(event);
                         return;
                     }
-                    if (test.isExpired()) {
+                    if (current.isExpired()) {
                         p.sendMessage(M.getFormatted("chat.expired"));
                         Sounds.villagerDeny(event);
                         return;
@@ -117,7 +117,7 @@ public class ConfirmBuyGUI extends InventoryGUI{
                         return;
                     }
                     //concurrent check
-                    boolean claimed = ItemNoteStorage.setSoldIfOnAuction(note, p, item.getAmount(), price);
+                    boolean claimed = ItemNoteStorage.setSoldIfOnAuction(current, p, item.getAmount(), price);
                     if (!claimed) {
                         p.sendMessage(M.getFormatted("chat.already-sold"));
                         VaultUnlockedHook.deposit(p, price);
@@ -128,12 +128,12 @@ public class ConfirmBuyGUI extends InventoryGUI{
                     p.getInventory().addItem(item);
 
                     p.sendMessage(M.getFormatted("chat.purchase-auction",
-                            "%seller%", M.formatSeller(note.getPlayerName(), note.getPlayerUUID()),
-                            "%item%", note.getItemName()));
-                    Player seller = Bukkit.getPlayer(note.getPlayerUUID());
+                            "%seller%", M.formatSeller(current.getPlayerName(), current.getPlayerUUID()),
+                            "%item%", current.getItemName()));
+                    Player seller = Bukkit.getPlayer(current.getPlayerUUID());
                     if (seller == null || !Bukkit.getOnlinePlayers().contains(seller)) return;
                     if (SettingManager.soldMessageEnabled) {
-                        String itemName = note.getItemName();
+                        String itemName = current.getItemName();
                         String amount = String.valueOf(item.getAmount());
                         String buyer = M.formatBuyer(p.getDisplayName(), p.getUniqueId());
                         if(SettingManager.autoCollect) {
@@ -147,13 +147,13 @@ public class ConfirmBuyGUI extends InventoryGUI{
                                     "%item%", itemName,
                                     "%amount%", amount));
                             TextComponent click = new TextComponent(M.getFormatted("chat.sold-message.interaction"));
-                            click.setClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/ah view " + note.getNoteID().toString()));
+                            click.setClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/ah view " + current.getNoteID().toString()));
                             seller.spigot().sendMessage(component, click);
                         }
                     }
-                    if (SettingManager.autoCollect && Bukkit.getPlayer(note.getPlayerUUID()) != null) {
+                    if (SettingManager.autoCollect && Bukkit.getPlayer(current.getPlayerUUID()) != null) {
                         AuctionHouse.getScheduler().entitySpecificScheduler(seller).run(() -> CollectSoldItemGUI.collectSoldAuction
-                                (seller, note.getNoteID(), item.getAmount(), note.getSoldPrice()),
+                                (seller, current, item.getAmount(), current.getSoldPrice()),
                                 null
                         );
                     }

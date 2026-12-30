@@ -92,11 +92,12 @@ public class CollectSoldItemGUI extends InventoryGUI {
                 .creator(player -> ItemManager.collectSoldItem(getProfit(price)))
                 .consumer(event -> {
                     Player p = (Player) event.getWhoClicked();
+                    ItemNote current = AuctionHouseStorage.getNote(note.getNoteID());
                     String message = M.getFormatted("chat.collect-sold-auction", getProfit(price),
                             "%amount%", String.valueOf(item.getAmount()),
-                            "%item%", note.getItemName());
+                            "%item%", current.getItemName());
 
-                    boolean success = collectSoldAuction(p, note.getNoteID(), item.getAmount(), price);
+                    boolean success = collectSoldAuction(p, current, item.getAmount(), price);
 
                     if (!success) {
                         Sounds.villagerDeny(event);
@@ -109,8 +110,7 @@ public class CollectSoldItemGUI extends InventoryGUI {
                 });
     }
 
-    public static boolean collectSoldAuction(Player p, UUID noteID, int itemAmount, double price) {
-        ItemNote note = AuctionHouseStorage.getNote(noteID);
+    public static boolean collectSoldAuction(Player p, ItemNote note, int itemAmount, double price) {
         boolean success = ItemNoteStorage.collectSoldAuctionItem(note, itemAmount, price);
         if (!success) {
             p.sendMessage(M.getFormatted("chat.non-existent"));
