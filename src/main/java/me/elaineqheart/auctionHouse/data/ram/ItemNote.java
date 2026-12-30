@@ -132,7 +132,6 @@ public class ItemNote {
         return sort;
     }
 
-    //Getters and Setters
     public String getPlayerName() {return playerName;}
     public String getBuyerName() {return isBIDAuction ? getLastBidderName() : buyerName;}
     public UUID getBuyerUUID() {return isBIDAuction ? getLastBidder() :
@@ -140,7 +139,8 @@ public class ItemNote {
     public UUID getPlayerUUID() {return playerUUID;}
     public double getPrice() {return price;}
     public boolean isSold() {return isSold;}
-    public boolean isTheoreticallyOnAuction() {return !isSold || partiallySoldAmountLeft != 0;} //NOT INCLUDING EXPIRED
+    //NOT INCLUDING EXPIRED; for BIN auctions: only returns false if isSold is true and partiallySolAmountLeft is 0:
+    public boolean isTheoreticallyOnAuction() {return !isSold || partiallySoldAmountLeft != 0;}
     public int getPartiallySoldAmountLeft() {return partiallySoldAmountLeft;}
     public String getAdminMessage() {return adminMessage;}
     public UUID getNoteID() {return noteID;}

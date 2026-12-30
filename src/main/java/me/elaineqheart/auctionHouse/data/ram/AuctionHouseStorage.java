@@ -2,24 +2,25 @@ package me.elaineqheart.auctionHouse.data.ram;
 
 import me.elaineqheart.auctionHouse.data.persistentStorage.ItemNoteStorage;
 import me.elaineqheart.auctionHouse.data.persistentStorage.local.configs.Blacklist;
+import me.elaineqheart.auctionHouse.data.persistentStorage.local.data.ConfigManager;
 
 import java.util.*;
 import java.util.stream.Collectors;
 
 public class AuctionHouseStorage {
 
-    private static final ArrayList<UUID> itemNotes = new ArrayList<>();
+    private static final ArrayList<UUID> noteUUIDs = new ArrayList<>();
     private static final ArrayList<UUID> sortedHighestPrice = new ArrayList<>();
     private static final ArrayList<UUID> sortedTimeLeft = new ArrayList<>();
     private static final ArrayList<UUID> sortedAlphabetical = new ArrayList<>();
     private static final HashMap<UUID, List<UUID>> sortedBids = new HashMap<>(); // player : itemNotes
     private static final HashMap<UUID, List<UUID>> sortedPlayers = new HashMap<>(); // itemNote : players
-    private static final HashMap<UUID, ItemNote> notes = new HashMap<>();
+    private static final HashMap<UUID, ItemNote> itemNotes = new HashMap<>();
     private static final HashMap<List<Map<?, ?>>, List<UUID>> categories = new HashMap<>();
 
     private static void addToLists(ItemNote note) {
-        notes.put(note.getNoteID(), note);
-        itemNotes.add(note.getNoteID());
+        itemNotes.put(note.getNoteID(), note);
+        noteUUIDs.add(note.getNoteID());
         if(note.isTheoreticallyOnAuction() && !note.isExpired()) {
             sortedHighestPrice.add(note.getNoteID());
             sortedTimeLeft.add(note.getNoteID());
@@ -30,16 +31,16 @@ public class AuctionHouseStorage {
         }
     }
     private static void removeFromLists(UUID noteID) {
-        notes.remove(noteID);
         itemNotes.remove(noteID);
+        noteUUIDs.remove(noteID);
         sortedHighestPrice.remove(noteID);
         sortedTimeLeft.remove(noteID);
         sortedAlphabetical.remove(noteID);
         categories.forEach((maps, uuids) -> uuids.remove(noteID));
     }
     private static void addWhiteList(List<Map<?, ?>> whitelist) {
-        categories.put(whitelist, itemNotes.stream()
-                .filter(noteID -> !Blacklist.isBlacklisted(notes.get(noteID).getItem(), whitelist))
+        categories.put(whitelist, noteUUIDs.stream()
+                .filter(noteID -> !Blacklist.isBlacklisted(itemNotes.get(noteID).getItem(), whitelist))
                 .collect(Collectors.toList()));
     }
 
@@ -48,50 +49,51 @@ public class AuctionHouseStorage {
         updateSortedLists();
     }
 
-    public static void set(ItemNote[] notes) {
+    public static void setup(ItemNote[] notes) {
         clear();
-        //Arrays.asList() links them
         for(ItemNote note : notes) {
             if(note == null) continue;
             addToLists(note);
         }
         updateBids();
         updateSortedLists();
+        runBackwardsCompatibilityCleanup();
     }
 
     private static void clear() {
-        notes.clear();
-        itemNotes.clear();
+        noteUUIDs.clear();
         sortedHighestPrice.clear();
         sortedTimeLeft.clear();
         sortedAlphabetical.clear();
+        sortedBids.clear();
+        sortedPlayers.clear();
+        itemNotes.clear();
     }
 
-    public static void remove(ItemNote item) {
+    public static void deleteNote(ItemNote item) {
         removeFromLists(item.getNoteID());
-        if(!item.isBIDAuction() || !item.hasBidHistory()) notes.remove(item.getNoteID());
     }
 
-    public static boolean canCollectBid(ItemNote item, UUID player) {return !item.getClaimedPlayers().contains(player);}
+    public static boolean canStillCollectBid(UUID player, ItemNote note) {return !note.getClaimedPlayers().contains(player);}
 
     public static void removeBidFromMemory(UUID player, UUID noteID) {
         if(sortedBids.containsKey(player)) sortedBids.get(player).remove(noteID);
         if(sortedPlayers.containsKey(noteID)) {
             sortedPlayers.get(noteID).remove(player);
-            checkRemove(noteID);
+            checkRemoveBidAuction(noteID);
         }
     }
-    public static void checkRemove(UUID noteID) {
-        if(!notes.get(noteID).isBIDAuction()) return;
-        if(sortedPlayers.containsKey(noteID) && sortedPlayers.get(noteID).isEmpty() && notes.get(noteID).isSold()) {
+    public static void checkRemoveBidAuction(UUID noteID) {
+        if(!itemNotes.get(noteID).isBIDAuction() || !itemNotes.get(noteID).isSold()) return;
+        if(!sortedPlayers.containsKey(noteID) || sortedPlayers.get(noteID).isEmpty()) {
             sortedPlayers.remove(noteID);
-            sortedBids.remove(notes.get(noteID).getPlayerUUID());
+            sortedBids.remove(itemNotes.get(noteID).getPlayerUUID());
             removeFromLists(noteID);
         }
     }
 
-    public static List<ItemNote> getAll() {
-        return itemNotes.stream().map(notes::get).toList(); //keep order
+    public static List<ItemNote> getAllToSavePersistently() {
+        return noteUUIDs.stream().map(itemNotes::get).toList(); //keep order
     }
 
     public static List<ItemNote> getSortedList(ItemNoteStorage.SortMode mode, AhConfiguration c){
@@ -104,7 +106,7 @@ public class AuctionHouseStorage {
             case PRICE_DESC -> list = sortedHighestPrice.reversed();
         }
         return list.stream()
-                .map(notes::get)
+                .map(itemNotes::get)
                 .filter(note -> note.isTheoreticallyOnAuction() && !note.isExpired() && !note.isOnWaitingList())
                 .filter(note -> search.isEmpty() || note.getSearchIndex(c.getPlayer()).stream().anyMatch(string -> string.contains(search.toLowerCase())))
                 .filter(note -> switch (c.getBinFilter()) {
@@ -121,8 +123,8 @@ public class AuctionHouseStorage {
     }
 
     public static List<ItemNote> getMySortedDateCreated(UUID playerID){ //use only for online players
-        return itemNotes.stream()
-                .map(notes::get)
+        return noteUUIDs.stream()
+                .map(itemNotes::get)
                 .filter(note -> Objects.equals(note.getPlayerUUID(), playerID))
                 .filter(note -> !(note.isBIDAuction() && note.isSold()))
                 .toList(); // toList() makes it unmodifiable
@@ -133,13 +135,13 @@ public class AuctionHouseStorage {
     }
 
     public static ItemNote getNote(UUID noteID) {
-        return notes.get(noteID);
+        return itemNotes.get(noteID);
     }
 
     public static List<ItemNote> getMyBids(UUID playerID) {
         if(!sortedBids.containsKey(playerID)) return List.of();
         return sortedBids.get(playerID).stream()
-                .map(notes::get)
+                .map(itemNotes::get)
                 .filter(itemNote -> itemNote.canClaimBid(playerID))
                 .toList();
     }
@@ -152,21 +154,27 @@ public class AuctionHouseStorage {
     }
 
     private static void updateBids() {
-        sortedBids.clear();
-        sortedPlayers.clear();
-        for(UUID noteID : itemNotes) {
-            ItemNote note = notes.get(noteID);
+        for(UUID noteID : noteUUIDs) {
+            ItemNote note = itemNotes.get(noteID);
             if (!note.isBIDAuction()) continue;
             for(UUID playerID : note.getBidders()) {
-                if(canCollectBid(note, playerID)) addBid(playerID, note.getNoteID());
+                if(canStillCollectBid(playerID, note)) addBid(playerID, note.getNoteID());
             }
         }
     }
 
     private static void updateSortedLists(){
-        //these lists of the auction items are sorted by price, creation data and the alphabet
-        sortedAlphabetical.sort(Comparator.comparing(o -> notes.get(o).getItemName()));
-        sortedHighestPrice.sort(Comparator.comparing(o -> notes.get(o).getPrice()));
-        sortedTimeLeft.sort((Comparator.comparing(o -> notes.get(o).getTimeLeft())));
+        sortedAlphabetical.sort(Comparator.comparing(o -> itemNotes.get(o).getItemName()));
+        sortedHighestPrice.sort(Comparator.comparing(o -> itemNotes.get(o).getPrice()));
+        sortedTimeLeft.sort((Comparator.comparing(o -> itemNotes.get(o).getTimeLeft())));
+    }
+
+    public static void runBackwardsCompatibilityCleanup() {
+        if (!ConfigManager.backwardsCompatibility()) return;
+        for (UUID note : new ArrayList<>(noteUUIDs)) {
+            checkRemoveBidAuction(note);
+        }
+        //these changes are not directly saves, though I don't care. It should just remove old ended auction data.
+        //these changes are saved when anything else is saved (for example a new auction is created)
     }
 }

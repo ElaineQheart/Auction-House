@@ -334,7 +334,7 @@ public class SettingManager {
     private static void soundsBackwardsCompatibility() {
         ConfigurationSection c = ConfigManager.layout.getCustomFile().getConfigurationSection("sounds");
         assert c != null;
-        if (ConfigManager.oldVersion21()) {
+        if (oldVersion21()) {
             c.set("click", "ui.stonecutter.select_recipe");
             c.set("open-enderchest", "block.ender_chest.open");
             c.set("close-enderchest", "block.ender_chest.close");
@@ -358,6 +358,18 @@ public class SettingManager {
         }
         ConfigManager.layout.save();
         ConfigManager.layout.reload();
+    }
+
+    private static boolean oldVersion21() {
+        return oldVersionCheck(List.of("1.21.4-", "1.21.3-", "1.21.2-", "1.21.1-", "1.21-"));
+    }
+
+    private static boolean oldVersionCheck(List<String> versions) {
+        String currentVersion = Bukkit.getVersion();
+        for(String version : versions) {
+            if(currentVersion.contains(version)) return true;
+        }
+        return false;
     }
 
 }

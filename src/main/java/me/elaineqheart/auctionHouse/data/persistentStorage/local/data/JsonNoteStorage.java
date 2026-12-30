@@ -28,7 +28,7 @@ public class JsonNoteStorage {
     }
 
     public static void deleteNote(ItemNote note) {
-        AuctionHouseStorage.remove(note);
+        AuctionHouseStorage.deleteNote(note);
 
         try {
             saveNotes();
@@ -45,7 +45,7 @@ public class JsonNoteStorage {
         file.createNewFile();
         //if append is true, it will append the json text and not overwrite the file
         Writer writer = new FileWriter(file, false);
-        getGson().toJson(AuctionHouseStorage.getAll(), writer);
+        getGson().toJson(AuctionHouseStorage.getAllToSavePersistently(), writer);
         //flush = write data
         writer.flush();
         writer.close();
@@ -58,7 +58,7 @@ public class JsonNoteStorage {
         if(file.exists()){
             Reader reader = new FileReader(file);
             ItemNote[] items = getGson().fromJson(reader, ItemNote[].class);
-            AuctionHouseStorage.set(items);
+            AuctionHouseStorage.setup(items);
         }
     }
 
@@ -74,7 +74,7 @@ public class JsonNoteStorage {
     }
 
     public static void purge() {
-        AuctionHouseStorage.set(new ItemNote[0]);
+        AuctionHouseStorage.setup(new ItemNote[0]);
         try {
             saveNotes();
             loadNotes();
