@@ -85,18 +85,25 @@ public class AdminConfirmGUI extends InventoryGUI{
                 .creator(player -> ItemManager.confirm)
                 .consumer(event -> {
                     Player p = (Player) event.getWhoClicked();
-                    ItemNote test = AuctionHouseStorage.getNote(note.getNoteID());
-                    if (test == null) {
+                    ItemNote current = AuctionHouseStorage.getNote(note.getNoteID());
+                    if (current == null) {
                         p.sendMessage(M.getFormatted("chat.non-existent2"));
                         Sounds.villagerDeny(event);
+                        p.closeInventory();
                         return;
                     }
-                    if (!test.isTheoreticallyOnAuction() || test.getCurrentAmount() < note.getCurrentAmount()) {
+                    if (current.getAdminMessage() != null && !current.getAdminMessage().isEmpty()) {
+                        p.sendMessage(M.getFormatted("chat.already-has-admin-message"));
+                        Sounds.villagerDeny(event);
+                        p.closeInventory();
+                        return;
+                    }
+                    if (!current.isTheoreticallyOnAuction() || current.getCurrentAmount() < note.getCurrentAmount()) {
                         p.sendMessage(M.getFormatted("chat.already-sold"));
                         Sounds.villagerDeny(event);
                         return;
                     }
-                    boolean success = ItemNoteStorage.adminConfirmExpireItem(note, reason);
+                    boolean success = ItemNoteStorage.adminConfirmExpireItem(current, reason);
                     if (!success) {
                         p.sendMessage(M.getFormatted("chat.non-existent"));
                         Sounds.villagerDeny(event);

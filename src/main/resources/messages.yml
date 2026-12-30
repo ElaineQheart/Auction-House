@@ -32,6 +32,7 @@ chat:
   non-existent: "§cERROR! This item has been removed!"
   non-existent2: "§cThis item has been removed!"
   not-enough-money: "§cYou don't have enough money to buy this item!"
+  already-has-admin-message: "§cERROR! This item already has an admin message!"
   expired: "§cThe item is no longer on auction!"
   inventory-full: "§cYour inventory is full!
     &nPlease empty a slot in order to take the item!"

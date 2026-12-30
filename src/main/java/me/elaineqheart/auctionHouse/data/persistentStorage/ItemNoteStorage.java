@@ -82,7 +82,8 @@ public class ItemNoteStorage {
                 note.getCurrentPrice(),
                 note.getCurrentAmount(),
                 note.isBIDAuction());
-        deleteNote(note);
+        setSold(note, true);
+        AuctionHouseStorage.checkRemoveBidAuction(note.getNoteID());
     }
     public static void deleteAdminDeletedNote(ItemNote note) {
         ConfigManager.transactionLogger.logAdminDeletedAuction(
@@ -91,7 +92,8 @@ public class ItemNoteStorage {
                 note.getCurrentPrice(),
                 note.getCurrentAmount(),
                 note.isBIDAuction());
-        deleteNote(note);
+        setSold(note, true);
+        AuctionHouseStorage.checkRemoveBidAuction(note.getNoteID());
     }
 
     public static void setBuyerName(ItemNote note, String buyerName, UUID playerID) {
@@ -202,6 +204,7 @@ public class ItemNoteStorage {
         if (note == null) return false;
         if (note.isBIDAuction() && note.isSold()) return false;
         if (note.isBIDAuction() && note.isExpired() && !note.hasBidHistory()) return false;
+        if (!(note.getAdminMessage() == null || note.getAdminMessage().isEmpty())) return false;
         if (note.getPartiallySoldAmountLeft() != 0) {
             setPrice(note, note.getPrice() - price);
             ItemStack temp = note.getItem();
@@ -213,11 +216,11 @@ public class ItemNoteStorage {
                 setBuyerName(note, null, null);
             }
         } else {
-            if (!note.isBIDAuction()) {
-                deleteNote(note);
-            } else {
+            if (note.isBIDAuction()) {
                 note.setSold(true);
                 AuctionHouseStorage.checkRemoveBidAuction(note.getNoteID());
+            } else {
+                deleteNote(note);
             }
         }
         saveNotesWithoutCheck();
@@ -232,10 +235,8 @@ public class ItemNoteStorage {
 
     public static boolean claimEndedAuctionItem(Player p, ItemNote note) {
         //check synchronously when using database
-
-        ItemNote current = AuctionHouseStorage.getNote(note.getNoteID()); //the note could be outdated after a reload
-        if (current == null || !current.canClaimBid(p.getUniqueId())) return false;
-        removeBidFromMemory(p, current);
+        if (note  == null || !note.canClaimBid(p.getUniqueId())) return false;
+        removeBidFromMemory(p, note);
         saveNotesWithoutCheck();
         return true;
     }

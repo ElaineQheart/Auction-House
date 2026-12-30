@@ -215,7 +215,7 @@ public class AuctionHouseCommand implements CommandExecutor, TabCompleter {
                 ItemNote note = AuctionHouseStorage.getNote(UUID.fromString(strings[1]));
                 if (note == null
                     || !note.getPlayerUUID().equals(p.getUniqueId()) && !note.isBIDAuction()
-                    || note.getPlayerUUID().equals(p.getUniqueId()) && note.isBIDAuction() && !note.isSold()) return true;
+                    || note.getPlayerUUID().equals(p.getUniqueId()) && !note.isSold()) return true;
                 Sounds.click(p);
                 AhConfiguration configuration = AhConfiguration.getInstance(p).setPlayer(p.getUniqueId());
                 configuration.setShouldClose(true);

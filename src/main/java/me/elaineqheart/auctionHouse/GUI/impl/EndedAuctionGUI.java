@@ -127,23 +127,23 @@ public class EndedAuctionGUI extends InventoryGUI implements Runnable{
                         Sounds.villagerDeny(event);
                         return;
                     }
-                    ItemNote test = AuctionHouseStorage.getNote(note.getNoteID());
-                    if (test == null) {
+                    ItemNote current = AuctionHouseStorage.getNote(note.getNoteID());
+                    if (current == null) {
+                        p.sendMessage(M.getFormatted("chat.non-existent"));
+                        Sounds.villagerDeny(event);
+                        return;
+                    }
+                    if (!current.canClaimBid(p.getUniqueId())) {
                         p.sendMessage(M.getFormatted("chat.non-existent2"));
                         Sounds.villagerDeny(event);
                         return;
                     }
-                    if (!test.canClaimBid(p.getUniqueId())) {
-                        p.sendMessage(M.getFormatted("chat.non-existent2"));
-                        Sounds.villagerDeny(event);
-                        return;
-                    }
-                    ItemStack item = note.getItem();
+                    ItemStack item = current.getItem();
                     String message = M.getFormatted("chat.claim-auction",
-                            "%item%", note.getItemName(),
-                            "%seller%", M.formatSeller(note.getPlayerName(), note.getPlayerUUID()));
+                            "%item%", current.getItemName(),
+                            "%seller%", M.formatSeller(current.getPlayerName(), current.getPlayerUUID()));
 
-                    boolean claimed = ItemNoteStorage.claimEndedAuctionItem(p, note);
+                    boolean claimed = ItemNoteStorage.claimEndedAuctionItem(p, current);
                     if (!claimed) {
                         p.sendMessage(M.getFormatted("chat.non-existent"));
                         Sounds.villagerDeny(event);
@@ -156,11 +156,11 @@ public class EndedAuctionGUI extends InventoryGUI implements Runnable{
                     openGUI(p);
                     ConfigManager.transactionLogger.logTransaction(
                             p.getDisplayName(),
-                            note.getPlayerName(),
-                            note.getItemName(),
-                            note.getPrice(),
+                            current.getPlayerName(),
+                            current.getItemName(),
+                            current.getPrice(),
                             item.getAmount(),
-                            note.isBIDAuction());
+                            current.isBIDAuction());
                 });
     }
 
@@ -169,16 +169,17 @@ public class EndedAuctionGUI extends InventoryGUI implements Runnable{
                 .creator(player -> ItemManager.createCollectCoins(note, c.getPlayer()))
                 .consumer(event -> {
                     Player p = (Player) event.getWhoClicked();
-                    double price = note.getBid(p);
-                    if (!note.canClaimBid(p.getUniqueId())) {
+                    ItemNote current = AuctionHouseStorage.getNote(note.getNoteID());
+                    double price = current.getBid(p);
+                    if (!current.canClaimBid(p.getUniqueId())) {
                         p.sendMessage(M.getFormatted("chat.non-existent2"));
                         Sounds.villagerDeny(event);
                         return;
                     }
                     String message = M.getFormatted("chat.collect-coins", price,
-                            "%item%", note.getItemName());
+                            "%item%", current.getItemName());
 
-                    boolean claimed = ItemNoteStorage.claimEndedAuctionItem(p, note);
+                    boolean claimed = ItemNoteStorage.claimEndedAuctionItem(p, current);
                     if (!claimed) {
                         p.sendMessage(M.getFormatted("chat.non-existent"));
                         Sounds.villagerDeny(event);

@@ -87,7 +87,9 @@ public class AuctionHouseStorage {
         if(!itemNotes.get(noteID).isBIDAuction() || !itemNotes.get(noteID).isSold()) return;
         if(!sortedPlayers.containsKey(noteID) || sortedPlayers.get(noteID).isEmpty()) {
             sortedPlayers.remove(noteID);
-            sortedBids.remove(itemNotes.get(noteID).getPlayerUUID());
+            if (sortedBids.get(itemNotes.get(noteID).getPlayerUUID()) != null) {
+                sortedBids.get(itemNotes.get(noteID).getPlayerUUID()).remove(noteID);
+            }
             removeFromLists(noteID);
         }
     }

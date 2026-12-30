@@ -8,6 +8,7 @@ import me.elaineqheart.auctionHouse.TaskManager;
 import me.elaineqheart.auctionHouse.data.persistentStorage.ItemNoteStorage;
 import me.elaineqheart.auctionHouse.data.persistentStorage.local.configs.M;
 import me.elaineqheart.auctionHouse.data.ram.AhConfiguration;
+import me.elaineqheart.auctionHouse.data.ram.AuctionHouseStorage;
 import me.elaineqheart.auctionHouse.data.ram.ItemManager;
 import me.elaineqheart.auctionHouse.data.ram.ItemNote;
 import org.bukkit.Bukkit;
@@ -102,22 +103,29 @@ public class CancelAuctionGUI extends InventoryGUI implements Runnable{
                 .creator(player -> ItemManager.cancelBINAuction)
                 .consumer(event -> {
                     Player p = (Player) event.getWhoClicked();
-                    //check if inventory is full
                     if(p.getInventory().firstEmpty() == -1){
                         p.sendMessage(M.getFormatted("chat.inventory-full"));
                         Sounds.villagerDeny(event);
                         return;
                     }
-                    //ItemNote test = NoteStorage.getNote(note.getNoteID().toString());
-                    if (note.isSold() || note.hasBidHistory()) {
+
+                    ItemNote current = AuctionHouseStorage.getNote(note.getNoteID());
+                    if (current == null) {
+                        p.sendMessage(M.getFormatted("non-existent"));
+                        p.closeInventory();
+                        Sounds.villagerDeny(event);
+                        return;
+                    }
+                    if (current.isSold() || current.hasBidHistory()) {
                         p.sendMessage(M.getFormatted("chat.already-sold2"));
                         Sounds.villagerDeny(event);
                         return;
                     }
+
                     Sounds.experience(event);
                     Sounds.breakWood(event);
-                    p.getInventory().addItem(note.getItem());
-                    ItemNoteStorage.deleteCancelNote(note);
+                    p.getInventory().addItem(current.getItem());
+                    ItemNoteStorage.deleteCancelNote(current);
                     AuctionHouse.getGuiManager().openGUI(p, c, goBackTo);
                     p.sendMessage(M.getFormatted("chat.auction-canceled"));
                 });

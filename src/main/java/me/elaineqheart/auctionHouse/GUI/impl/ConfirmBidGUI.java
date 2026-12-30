@@ -79,28 +79,28 @@ public class ConfirmBidGUI extends InventoryGUI {
                 .consumer(event -> {
                     Player p = (Player) event.getWhoClicked();
 
-                    ItemNote test = AuctionHouseStorage.getNote(note.getNoteID());
-                    if (test == null) {
+                    ItemNote current = AuctionHouseStorage.getNote(note.getNoteID());
+                    if (current == null) {
                         p.sendMessage(M.getFormatted("chat.non-existent2"));
                         Sounds.villagerDeny(event);
                         return;
                     }
-                    if(!test.isTheoreticallyOnAuction()) {
+                    if(!current.isTheoreticallyOnAuction()) {
                         p.sendMessage(M.getFormatted("chat.already-sold2"));
                         Sounds.villagerDeny(event);
                         return;
                     }
-                    if(test.isExpired()) {
+                    if(current.isExpired()) {
                         event.getWhoClicked().sendMessage(M.getFormatted("chat.expired"));
                         Sounds.villagerDeny(event);
                         return;
                     }
-                    if ((note.hasBidHistory() ? Bid.nextMinBid(note.getPrice()) : note.getPrice()) > price) {
+                    if ((current.hasBidHistory() ? Bid.nextMinBid(current.getPrice()) : current.getPrice()) > price) {
                         p.sendMessage(M.getFormatted("chat.already-sold3"));
                         Sounds.villagerDeny(event);
                         return;
                     }
-                    double increase = price - note.getBid(p);
+                    double increase = price - current.getBid(p);
                     if (is(VaultUnlockedHook.getBalance(p)).lessThan(BigDecimal.valueOf(increase))) { //extra check to make sure that they have enough coins
                         p.sendMessage(M.getFormatted("chat.not-enough-money"));
                         Sounds.villagerDeny(event);
@@ -113,7 +113,7 @@ public class ConfirmBidGUI extends InventoryGUI {
                         Sounds.villagerDeny(event);
                         return;
                     }
-                    boolean success = ItemNoteStorage.addBidIfOnAuction(note, p, price);
+                    boolean success = ItemNoteStorage.addBidIfOnAuction(current, p, price);
                     if (!success) {
                         p.sendMessage(M.getFormatted("chat.non-existent"));
                         Sounds.villagerDeny(event);
@@ -123,26 +123,29 @@ public class ConfirmBidGUI extends InventoryGUI {
 
                     Sounds.experience(event);
                     p.sendMessage(M.getFormatted("chat.placed-bid", price,
-                            "%item%", note.getItemName()));
-                    if (c.shouldKeepOpen()) AuctionHouse.getGuiManager().openGUI(new AuctionViewGUI(note, c, 0, goBackToAuctionHouse ? AhConfiguration.View.AUCTION_HOUSE : AhConfiguration.View.MY_AUCTIONS), p);
+                            "%item%", current.getItemName()));
+                    if (c.shouldKeepOpen()) {
+                        AuctionHouse.getGuiManager().openGUI(new AuctionViewGUI(current, c, 0, goBackToAuctionHouse ?
+                                AhConfiguration.View.AUCTION_HOUSE : AhConfiguration.View.MY_AUCTIONS), p);
+                    }
                     else AuctionHouse.getScheduler().entitySpecificScheduler(p).run(p::closeInventory, null);
 
-                    Set<UUID> bidders = note.getBidders();
+                    Set<UUID> bidders = current.getBidders();
                     bidders.remove(p.getUniqueId());
                     for(UUID id : bidders) {
                         Player bidder = Bukkit.getPlayer(id);
                         if(bidder == null) continue;
-                        double difference = price - note.getBid(bidder);
+                        double difference = price - current.getBid(bidder);
                         bidder.sendMessage(M.getFormatted("chat.outbid.prefix", difference,
                                 "%player%", M.formatPlayer(p.getDisplayName(), p.getUniqueId()),
-                                "%item%", note.getItemName()));
+                                "%item%", current.getItemName()));
                         TextComponent click = new TextComponent(M.getFormatted("chat.outbid.interaction"));
-                        click.setClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/ah view " + note.getNoteID().toString()));
+                        click.setClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/ah view " + current.getNoteID().toString()));
                         bidder.spigot().sendMessage(click);
                         if(AuctionViewGUI.currentGUIs.get(bidder) == null) continue;
                         AuctionViewGUI.currentGUIs.get(bidder).update();
                     }
-                    Player itemOwner = Bukkit.getPlayer(note.getPlayerUUID());
+                    Player itemOwner = Bukkit.getPlayer(current.getPlayerUUID());
                     if (itemOwner != null && AuctionViewGUI.currentGUIs.get(itemOwner) != null) AuctionViewGUI.currentGUIs.get(itemOwner).update();
                 });
     }

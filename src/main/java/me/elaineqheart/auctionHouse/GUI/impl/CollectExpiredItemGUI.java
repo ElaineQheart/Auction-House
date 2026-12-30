@@ -7,6 +7,7 @@ import me.elaineqheart.auctionHouse.GUI.other.Sounds;
 import me.elaineqheart.auctionHouse.data.persistentStorage.ItemNoteStorage;
 import me.elaineqheart.auctionHouse.data.persistentStorage.local.configs.M;
 import me.elaineqheart.auctionHouse.data.ram.AhConfiguration;
+import me.elaineqheart.auctionHouse.data.ram.AuctionHouseStorage;
 import me.elaineqheart.auctionHouse.data.ram.ItemManager;
 import me.elaineqheart.auctionHouse.data.ram.ItemNote;
 import org.bukkit.Bukkit;
@@ -87,17 +88,18 @@ public class CollectExpiredItemGUI extends InventoryGUI {
                         return;
                     }
 
-                    ItemStack withdrawItem = note.getItem();
+                    ItemNote current = AuctionHouseStorage.getNote(note.getNoteID());
+                    ItemStack withdrawItem = current.getItem();
 
                     boolean collected;
-                    if(note.getAdminMessage() != null && !note.getAdminMessage().isEmpty()) { // expired by a moderator
-                        if (note.getItem().equals(ItemManager.createDirt())) {
-                            collected = ItemNoteStorage.collectAdminDeletedAuctionItem(note);
+                    if (current.getAdminMessage() != null && !current.getAdminMessage().isEmpty()) { // expired by a moderator
+                        if (withdrawItem.equals(ItemManager.createDirt())) {
+                            collected = ItemNoteStorage.collectAdminDeletedAuctionItem(current);
                         } else {
-                            collected = ItemNoteStorage.collectAdminExpiredAuctionItem(note);
+                            collected = ItemNoteStorage.collectAdminExpiredAuctionItem(current);
                         }
                     } else {
-                        collected = ItemNoteStorage.collectExpiredAuctionItem(note); // delete it first!!
+                        collected = ItemNoteStorage.collectExpiredAuctionItem(current); // delete it first!!
                     }
                     if (!collected) {
                         p.sendMessage(M.getFormatted("chat.non-existent"));
@@ -105,13 +107,13 @@ public class CollectExpiredItemGUI extends InventoryGUI {
                         return;
                     }
 
-                    if(note.getAdminMessage() != null && !note.getAdminMessage().isEmpty()) { // expired by a moderator
-                        if(note.getItem().equals(ItemManager.createDirt())) {
-                            p.sendMessage(M.getFormatted("chat.deleted-auction-by-admin", "%reason%", note.getAdminMessage()));
+                    if (current.getAdminMessage() != null && !current.getAdminMessage().isEmpty()) { // expired by a moderator
+                        if (withdrawItem.equals(ItemManager.createDirt())) {
+                            p.sendMessage(M.getFormatted("chat.deleted-auction-by-admin", "%reason%", current.getAdminMessage()));
                             p.closeInventory();
                             Sounds.breakWood(event);
-                        }else {
-                            p.sendMessage(M.getFormatted("chat.expired-auction-by-admin", "%reason%", note.getAdminMessage()));
+                        } else {
+                            p.sendMessage(M.getFormatted("chat.expired-auction-by-admin", "%reason%", current.getAdminMessage()));
                             p.closeInventory();
                             p.getInventory().addItem(withdrawItem);
                             Sounds.experience(event);

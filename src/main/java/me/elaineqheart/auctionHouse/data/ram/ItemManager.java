@@ -400,7 +400,7 @@ public class ItemManager {
             }
         } else if (note.isBIDAuction() && note.hasBidHistory() && note.isExpired()) {
             lore.addAll(M.getLoreList("items.auction.lore.ended"));
-            addAdminMessageIfPresent(lore, note, true);
+            addAdminMessageIfPresent(lore, note, note.hasBidHistory());
         } else if (note.isExpired()) {
             addAdminMessageOrExpired(lore, note);
         } else if (note.isSold() && !note.isTheoreticallyOnAuction()) {
@@ -429,7 +429,9 @@ public class ItemManager {
     }
     private static void addAdminMessageIfPresent(List<String> lore, ItemNote note, boolean newLine) {
         if (note.getAdminMessage() != null && !note.getAdminMessage().isEmpty()) {
-            lore.add("");
+            if (newLine) {
+                lore.add("");
+            }
             if (note.getItem().equals(createDirt())) {
                 lore.addAll(M.getLoreList("items.auction.lore.admin-deleted"));
             } else {
@@ -450,7 +452,7 @@ public class ItemManager {
         lore.addAll(M.getLoreList("items.auction.lore.own-auction"));
         lore.addAll(M.getLoreList("items.auction.lore.sold",
                 "%buyer%", M.formatBuyer(note.getBuyerName(), note.getBuyerUUID())));
-        addAdminMessageIfPresent(lore, note, true);
+        addAdminMessageIfPresent(lore, note, note.hasBidHistory());
         item.setAmount(item.getAmount() - note.getPartiallySoldAmountLeft());
 
         meta.setLore(lore);
@@ -635,7 +637,7 @@ public class ItemManager {
         List<String> lore = meta.getLore();
         if (lore == null) lore = new ArrayList<>();
         lore.addAll(M.getLoreList("items.collect-auction.lore", note.getBidHistoryList().getLast().getPrice()));
-        addAdminMessageIfPresent(lore, note, true);
+        addAdminMessageIfPresent(lore, note, note.hasBidHistory());
         meta.setLore(lore);
         item.setItemMeta(meta);
         return item;
@@ -650,7 +652,7 @@ public class ItemManager {
         lore.addAll(M.getLoreList("items.collect-coins.lore", note.getBidHistoryList().getLast().getPrice(),
                 "%player%", M.formatPlayer(note.getLastBidderName(), note.getLastBidder())));
         lore.replaceAll(s -> M.replace(s, note.getBidHistoryList().getLast().getPrice(), note.getBid(p)));
-        addAdminMessageIfPresent(lore, note, true);
+        addAdminMessageIfPresent(lore, note, note.hasBidHistory());
         meta.setLore(lore);
         item.setItemMeta(meta);
         return item;

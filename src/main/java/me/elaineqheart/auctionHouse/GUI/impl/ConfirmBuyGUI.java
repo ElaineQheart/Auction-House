@@ -111,16 +111,16 @@ public class ConfirmBuyGUI extends InventoryGUI{
                         Sounds.villagerDeny(event);
                         return;
                     }
+                    if (!VaultUnlockedHook.withdraw(p, price).transactionSuccess()) {
+                        p.sendMessage(M.getFormatted("chat.transaction-failed"));
+                        Sounds.villagerDeny(event);
+                        return;
+                    }
                     //concurrent check
                     boolean claimed = ItemNoteStorage.setSoldIfOnAuction(note, p, item.getAmount(), price);
                     if (!claimed) {
                         p.sendMessage(M.getFormatted("chat.already-sold"));
-                        Sounds.villagerDeny(event);
-                        return;
-                    }
-
-                    if (!VaultUnlockedHook.withdraw(p, price).transactionSuccess()) {
-                        p.sendMessage(M.getFormatted("chat.transaction-failed"));
+                        VaultUnlockedHook.deposit(p, price);
                         Sounds.villagerDeny(event);
                         return;
                     }
