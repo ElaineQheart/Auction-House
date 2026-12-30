@@ -97,11 +97,14 @@ public class CollectSoldItemGUI extends InventoryGUI {
                             "%item%", note.getItemName());
 
                     boolean success = collectSoldAuction(p, note.getNoteID(), item.getAmount(), price);
-                    AuctionHouse.getGuiManager().openGUI(p, c, goBackTo);
 
-                    if (!success) return;
+                    if (!success) {
+                        Sounds.villagerDeny(event);
+                        return;
+                    }
 
                     Sounds.experience(event);
+                    AuctionHouse.getGuiManager().openGUI(p, c, goBackTo);
                     p.sendMessage(message);
                 });
     }

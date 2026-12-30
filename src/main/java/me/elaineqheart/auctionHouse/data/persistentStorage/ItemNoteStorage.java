@@ -201,6 +201,7 @@ public class ItemNoteStorage {
         // create ItemNoteResponse class with method called transactionSuccess()
         if (note == null) return false;
         if (note.isBIDAuction() && note.isSold()) return false;
+        if (note.isBIDAuction() && note.isExpired() && !note.hasBidHistory()) return false;
         if (note.getPartiallySoldAmountLeft() != 0) {
             setPrice(note, note.getPrice() - price);
             ItemStack temp = note.getItem();
