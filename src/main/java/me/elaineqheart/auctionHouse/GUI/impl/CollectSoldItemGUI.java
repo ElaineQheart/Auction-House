@@ -26,6 +26,7 @@ public class CollectSoldItemGUI extends InventoryGUI {
     private final AhConfiguration c;
     private final double price;
     private final AhConfiguration.View goBackTo;
+    private boolean executed; //this is needed because GUI clicks can be throttled and the item should only be collected once
 
     public CollectSoldItemGUI(ItemNote note, AhConfiguration configuration, AhConfiguration.View goBackTo) {
         super();
@@ -91,6 +92,9 @@ public class CollectSoldItemGUI extends InventoryGUI {
         return new InventoryButton()
                 .creator(player -> ItemManager.collectSoldItem(getProfit(price)))
                 .consumer(event -> {
+                    if (executed) {
+                        return;
+                    }
                     Player p = (Player) event.getWhoClicked();
                     ItemNote current = AuctionHouseStorage.getNote(note.getNoteID());
                     if (current == null) {
@@ -108,6 +112,7 @@ public class CollectSoldItemGUI extends InventoryGUI {
                         Sounds.villagerDeny(event);
                         return;
                     }
+                    executed = true;
 
                     Sounds.experience(event);
                     AuctionHouse.getGuiManager().openGUI(p, c, goBackTo);
