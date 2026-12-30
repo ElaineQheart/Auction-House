@@ -383,12 +383,13 @@ public class ItemManager {
         }
 
         if (note.isSold() && note.isTheoreticallyOnAuction()) {
-            if (ownAuction) {
+            if (note.getPlayerUUID().equals(p.getUniqueId())) {
                 lore.addAll(M.getLoreList("items.auction.lore.partially-sold",
                         "%sold%", String.valueOf(note.getItem().getAmount() - note.getPartiallySoldAmountLeft()),
                         "%total%", String.valueOf(note.getItem().getAmount()),
                         "%buyer%", M.formatBuyer(note.getBuyerName(), note.getBuyerUUID())));
-            } else {
+            }
+            if (!ownAuction) {
                 item.setAmount(note.getPartiallySoldAmountLeft());
             }
             if (!note.isExpired()) {
