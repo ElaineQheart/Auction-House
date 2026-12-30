@@ -38,6 +38,7 @@ public abstract class InventoryGUI implements InventoryHandler {
                 this.inventory.setItem(slot, icon);
             } catch (Exception e) {
                 AuctionHouse.getInstance().getLogger().warning("GUI render failed in slot: " + slot);
+                e.printStackTrace();
             }
         });
 
