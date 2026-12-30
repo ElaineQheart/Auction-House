@@ -240,7 +240,7 @@ public class AuctionHouseCommand implements CommandExecutor, TabCompleter {
                     // /ah ban player:
                 } else if (strings.length > 3 && strings[0].equals(M.getFormatted("commands.ban"))) {
                     Player targetPlayer = Bukkit.getPlayer(strings[1]);
-                    if (targetPlayer==null) {
+                    if (targetPlayer == null) {
                         p.sendMessage(M.getFormatted("command-feedback.player-not-found"));
                         return true;
                     }
@@ -445,7 +445,7 @@ public class AuctionHouseCommand implements CommandExecutor, TabCompleter {
         }
         if(strings.length == 2 && strings[0].equals(M.getFormatted("commands.ban"))) {
             for (Player p : Bukkit.getOnlinePlayers()) {
-                params.add(p.getDisplayName());
+                params.add(p.getName());
             }
         } else if (strings.length == 2 && strings[0].equals(M.getFormatted("commands.pardon"))) {
             ConfigurationSection section = ConfigManager.bannedPlayers.getCustomFile().getConfigurationSection("BannedPlayers");
