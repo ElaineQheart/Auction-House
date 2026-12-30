@@ -107,18 +107,20 @@ public class ConfirmBidGUI extends InventoryGUI {
                         return;
                     }
 
-                    boolean success = ItemNoteStorage.addBidIfOnAuction(note, p, price);
-                    if (!success) {
-                        p.sendMessage(M.getFormatted("chat.non-existent"));
-                        Sounds.villagerDeny(event);
-                        return;
-                    }
 
                     if(!VaultUnlockedHook.withdraw(p, increase).transactionSuccess()) {
                         p.sendMessage(M.getFormatted("chat.transaction-failed"));
                         Sounds.villagerDeny(event);
                         return;
                     }
+                    boolean success = ItemNoteStorage.addBidIfOnAuction(note, p, price);
+                    if (!success) {
+                        p.sendMessage(M.getFormatted("chat.non-existent"));
+                        Sounds.villagerDeny(event);
+                        VaultUnlockedHook.deposit(p, increase);
+                        return;
+                    }
+
                     Sounds.experience(event);
                     p.sendMessage(M.getFormatted("chat.placed-bid", price,
                             "%item%", note.getItemName()));
