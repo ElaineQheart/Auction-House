@@ -89,6 +89,11 @@ public class CollectExpiredItemGUI extends InventoryGUI {
                     }
 
                     ItemNote current = AuctionHouseStorage.getNote(note.getNoteID());
+                    if (current == null) {
+                        p.sendMessage(M.getFormatted("chat.non-existent2"));
+                        Sounds.villagerDeny(event);
+                        return;
+                    }
                     ItemStack withdrawItem = current.getItem();
 
                     boolean collected;

@@ -82,8 +82,12 @@ public class ItemNoteStorage {
                 note.getCurrentPrice(),
                 note.getCurrentAmount(),
                 note.isBIDAuction());
-        setSold(note, true);
-        AuctionHouseStorage.checkRemoveBidAuction(note.getNoteID());
+        if (note.isBIDAuction() && note.hasBidHistory()) {
+            setSold(note, true);
+            AuctionHouseStorage.checkRemoveBidAuction(note.getNoteID());
+        } else {
+            deleteNote(note);
+        }
     }
     public static void deleteAdminDeletedNote(ItemNote note) {
         ConfigManager.transactionLogger.logAdminDeletedAuction(
@@ -92,8 +96,12 @@ public class ItemNoteStorage {
                 note.getCurrentPrice(),
                 note.getCurrentAmount(),
                 note.isBIDAuction());
-        setSold(note, true);
-        AuctionHouseStorage.checkRemoveBidAuction(note.getNoteID());
+        if (note.isBIDAuction() && note.hasBidHistory()) {
+            setSold(note, true);
+            AuctionHouseStorage.checkRemoveBidAuction(note.getNoteID());
+        } else {
+            deleteNote(note);
+        }
     }
 
     public static void setBuyerName(ItemNote note, String buyerName, UUID playerID) {
@@ -202,8 +210,9 @@ public class ItemNoteStorage {
     public static boolean collectSoldAuctionItem(ItemNote note, int itemAmount, double price) {
         // create ItemNoteResponse class with method called transactionSuccess()
         if (note == null) return false;
-        if (note.isBIDAuction() && note.isSold()) return false;
-        if (note.isBIDAuction() && note.isExpired() && !note.hasBidHistory()) return false;
+        if (note.isBIDAuction()) {
+            if (note.isSold() || !note.isExpired() || !note.hasBidHistory()) return false;
+        }
         if (!(note.getAdminMessage() == null || note.getAdminMessage().isEmpty())) return false;
         if (note.getPartiallySoldAmountLeft() != 0) {
             setPrice(note, note.getPrice() - price);

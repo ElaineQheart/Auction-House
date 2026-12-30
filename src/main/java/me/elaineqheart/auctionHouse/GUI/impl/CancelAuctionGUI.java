@@ -111,7 +111,7 @@ public class CancelAuctionGUI extends InventoryGUI implements Runnable{
 
                     ItemNote current = AuctionHouseStorage.getNote(note.getNoteID());
                     if (current == null) {
-                        p.sendMessage(M.getFormatted("non-existent"));
+                        p.sendMessage(M.getFormatted("chat.non-existent"));
                         p.closeInventory();
                         Sounds.villagerDeny(event);
                         return;

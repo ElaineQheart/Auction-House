@@ -98,7 +98,7 @@ public class AdminConfirmGUI extends InventoryGUI{
                         p.closeInventory();
                         return;
                     }
-                    if (!current.isTheoreticallyOnAuction() || current.getCurrentAmount() < note.getCurrentAmount()) {
+                    if (!current.isTheoreticallyOnAuction() || current.getCurrentAmount() < note.getCurrentAmount() || current.isExpired()) {
                         p.sendMessage(M.getFormatted("chat.already-sold"));
                         Sounds.villagerDeny(event);
                         return;
@@ -121,26 +121,30 @@ public class AdminConfirmGUI extends InventoryGUI{
                 .creator(player -> ItemManager.confirm)
                 .consumer(event -> {
                     Player p = (Player) event.getWhoClicked();
-                    //check if inventory is full
+                    ItemNote current = AuctionHouseStorage.getNote(note.getNoteID());
                     if(p.getInventory().firstEmpty() == -1) {
                         p.sendMessage(M.getFormatted("chat.inventory-full"));
                         Sounds.villagerDeny(event);
                         return;
                     }
-                    //check if the item hasn't been sold yet
-                    ItemNote test = AuctionHouseStorage.getNote(note.getNoteID());
-                    if (test == null) {
+                    if (current == null) {
                         p.sendMessage(M.getFormatted("chat.non-existent2"));
                         Sounds.villagerDeny(event);
                         return;
                     }
-                    if (!test.isTheoreticallyOnAuction() || test.getCurrentAmount() < note.getItem().getAmount()) {
+                    if (current.getAdminMessage() != null && !current.getAdminMessage().isEmpty()) {
+                        p.sendMessage(M.getFormatted("chat.already-has-admin-message"));
+                        Sounds.villagerDeny(event);
+                        p.closeInventory();
+                        return;
+                    }
+                    if (!current.isTheoreticallyOnAuction() || current.getCurrentAmount() < note.getItem().getAmount() || current.isExpired()) {
                         p.sendMessage(M.getFormatted("chat.already-sold"));
                         Sounds.villagerDeny(event);
                         return;
                     }
-                    ItemStack item = note.getItem();
-                    boolean success = ItemNoteStorage.adminConfirmDeleteItem(note, reason);
+                    ItemStack item = current.getItem();
+                    boolean success = ItemNoteStorage.adminConfirmDeleteItem(current, reason);
                     if (!success) {
                         p.sendMessage(M.getFormatted("chat.non-existent"));
                         Sounds.villagerDeny(event);

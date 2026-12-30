@@ -170,6 +170,11 @@ public class EndedAuctionGUI extends InventoryGUI implements Runnable{
                 .consumer(event -> {
                     Player p = (Player) event.getWhoClicked();
                     ItemNote current = AuctionHouseStorage.getNote(note.getNoteID());
+                    if (current == null) {
+                        p.sendMessage(M.getFormatted("chat.non-existent2"));
+                        Sounds.villagerDeny(event);
+                        return;
+                    }
                     double price = current.getBid(p);
                     if (!current.canClaimBid(p.getUniqueId())) {
                         p.sendMessage(M.getFormatted("chat.non-existent2"));

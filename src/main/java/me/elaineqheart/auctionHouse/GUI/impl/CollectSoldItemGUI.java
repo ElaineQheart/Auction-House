@@ -93,6 +93,11 @@ public class CollectSoldItemGUI extends InventoryGUI {
                 .consumer(event -> {
                     Player p = (Player) event.getWhoClicked();
                     ItemNote current = AuctionHouseStorage.getNote(note.getNoteID());
+                    if (current == null) {
+                        p.sendMessage(M.getFormatted("chat.non-existent2"));
+                        Sounds.villagerDeny(event);
+                        return;
+                    }
                     String message = M.getFormatted("chat.collect-sold-auction", getProfit(price),
                             "%amount%", String.valueOf(item.getAmount()),
                             "%item%", current.getItemName());
