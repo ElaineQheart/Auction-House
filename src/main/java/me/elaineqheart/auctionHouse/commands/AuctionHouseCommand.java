@@ -260,7 +260,7 @@ public class AuctionHouseCommand implements CommandExecutor, TabCompleter {
                         }
                         ConfigManager.bannedPlayers.saveBannedPlayer(targetPlayer, duration, reason.toString());
                         p.sendMessage(M.getFormatted("command-feedback.ban",
-                                "%player%", M.formatPlayer(targetPlayer.getDisplayName(), targetPlayer.getUniqueId()),
+                                "%player%", M.formatPlayer(targetPlayer.getName(), targetPlayer.getUniqueId()),
                                 "%duration%", String.valueOf(duration),
                                 "%reason%", reason.toString()));
                     } catch (Exception e) {
