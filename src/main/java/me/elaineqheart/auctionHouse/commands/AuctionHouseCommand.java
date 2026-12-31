@@ -1,7 +1,10 @@
 package me.elaineqheart.auctionHouse.commands;
 
 import me.elaineqheart.auctionHouse.AuctionHouse;
-import me.elaineqheart.auctionHouse.GUI.impl.*;
+import me.elaineqheart.auctionHouse.GUI.impl.AuctionHouseGUI;
+import me.elaineqheart.auctionHouse.GUI.impl.AuctionViewGUI;
+import me.elaineqheart.auctionHouse.GUI.impl.CollectSoldItemGUI;
+import me.elaineqheart.auctionHouse.GUI.impl.EndedAuctionGUI;
 import me.elaineqheart.auctionHouse.GUI.other.Sounds;
 import me.elaineqheart.auctionHouse.data.StringUtils;
 import me.elaineqheart.auctionHouse.data.persistentStorage.ItemNoteStorage;
@@ -91,6 +94,9 @@ public class AuctionHouseCommand implements CommandExecutor, TabCompleter {
                 p.sendMessage(M.getFormatted("command-feedback.search-usage"));
             }
             if(strings.length==2 && strings[0].equals(M.getFormatted("commands.search"))) {
+                if(ConfigManager.bannedPlayers.checkIsBannedSendMessage(p)) {
+                    return true;
+                }
                 AhConfiguration conf = AhConfiguration.getInstance(p);
                 if (strings[1].equals(M.getFormatted("commands.search-cancel"))) {
                     conf.setCurrentSearch("");
@@ -212,7 +218,15 @@ public class AuctionHouseCommand implements CommandExecutor, TabCompleter {
                 return true;
             }
             if (strings.length == 2 && strings[0].equals("view")) {
-                ItemNote note = AuctionHouseStorage.getNote(UUID.fromString(strings[1]));
+                ItemNote note;
+                try {
+                    note = AuctionHouseStorage.getNote(UUID.fromString(strings[1]));
+                } catch (IllegalArgumentException e) {
+                    return true;
+                }
+                if(ConfigManager.bannedPlayers.checkIsBannedSendMessage(p)) {
+                    return true;
+                }
                 if (note == null
                     || !note.getPlayerUUID().equals(p.getUniqueId()) && !note.isBIDAuction()
                     || note.getPlayerUUID().equals(p.getUniqueId()) && !note.isSold()) return true;
