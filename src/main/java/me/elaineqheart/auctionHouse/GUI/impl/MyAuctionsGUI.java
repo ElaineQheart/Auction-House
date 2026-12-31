@@ -77,7 +77,7 @@ public class MyAuctionsGUI extends InventoryGUI implements Runnable{
         decorate(c.getPlayer());
     }
 
-    private void fillOutItems(Player p, List<Integer> itemSlots){
+    private int fillOutItems(Player p, List<Integer> itemSlots){
         List<ItemNote> myAuctions = AuctionHouseStorage.getMySortedDateCreated(p.getUniqueId());
         List<ItemNote> returnList;
         switch (c.getMyCurrentSort()) {
@@ -92,10 +92,11 @@ public class MyAuctionsGUI extends InventoryGUI implements Runnable{
                         .collect(Collectors.toList());
             default -> returnList = myAuctions;
         }
-        createButtonsForAuctionItems(returnList, itemSlots);
+        return createButtonsForAuctionItems(returnList, itemSlots);
     }
 
-    private void createButtonsForAuctionItems(List<ItemNote> myAuctions, List<Integer> itemSlots) {
+    private int createButtonsForAuctionItems(List<ItemNote> myAuctions, List<Integer> itemSlots) {
+        int itemsAdded = 0;
         noteSize = myAuctions.size();
         screenSize = itemSlots.size();
 
@@ -110,17 +111,20 @@ public class MyAuctionsGUI extends InventoryGUI implements Runnable{
         int size = myAuctions.size();
         for(int i = 0; i < screenSize; ++i){
             int j = itemSlots.get(i);
-            if(size-1<i) {
+            if (size-1<i) {
                 if (ConfigManager.permissions.getAuctionSlots(c.getPlayer()) <= i) continue;
                 this.addButton(j, new InventoryButton()
                         .creator(player -> null)
                         .consumer(event -> {}));
+                itemsAdded++;
                 continue;
             }
             ItemNote note = myAuctions.stream().skip(i).findFirst().orElse(null);
-            if(note == null) continue;
+            if (note == null) continue;
             this.addButton(j,auctionItem(note));
+            itemsAdded++;
         }
+        return itemsAdded;
     }
 
     private InventoryButton auctionItem(ItemNote note){
@@ -155,8 +159,9 @@ public class MyAuctionsGUI extends InventoryGUI implements Runnable{
                 if (places.get(i).charAt(j) == '.') itemSlots.add(i*9+j/2);
             }
         }
-        fillOutItems(player, itemSlots);
-        fillOutBarriers(ConfigManager.permissions.getAuctionSlots(player), itemSlots);
+        int filledOutItems = fillOutItems(player, itemSlots);
+        int displayedAuctionsAmount = Math.max(ConfigManager.permissions.getAuctionSlots(player), filledOutItems);
+        fillOutBarriers(displayedAuctionsAmount, itemSlots);
         for(int i = 0; i < places.size(); i++){
             for(int j = 0; j < places.get(i).length(); j+=2){
                 int slot = i*9+j/2;
@@ -165,10 +170,10 @@ public class MyAuctionsGUI extends InventoryGUI implements Runnable{
                     case 'b' -> this.addButton(slot, back());
                     case 'o' -> this.addButton(slot, sortButton(ItemManager.getMySort(c.getMyCurrentSort())));
                     case 'p' -> {
-                        if(ConfigManager.permissions.getAuctionSlots(player) > screenSize) this.addButton(slot, previousPage()); else this.addButton(slot, fillerItem());
+                        if (displayedAuctionsAmount > screenSize) this.addButton(slot, previousPage()); else this.addButton(slot, fillerItem());
                     }
                     case 'n' -> {
-                        if(ConfigManager.permissions.getAuctionSlots(player) > screenSize) this.addButton(slot, nextPage()); else this.addButton(slot, fillerItem());
+                        if (displayedAuctionsAmount > screenSize) this.addButton(slot, nextPage()); else this.addButton(slot, fillerItem());
                     }
                     case 'r' -> this.addButton(slot, refresh());
                     case 'd' -> {
