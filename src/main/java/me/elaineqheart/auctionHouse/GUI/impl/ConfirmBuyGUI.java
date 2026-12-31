@@ -94,7 +94,8 @@ public class ConfirmBuyGUI extends InventoryGUI{
                         Sounds.villagerDeny(event);
                         return;
                     }
-                    if (!current.isTheoreticallyOnAuction() || current.getCurrentAmount() < item.getAmount()) {
+                    int itemAmount = item.getAmount();
+                    if (!current.isTheoreticallyOnAuction() || current.getCurrentAmount() < itemAmount) {
                         p.sendMessage(M.getFormatted("chat.already-sold2"));
                         Sounds.villagerDeny(event);
                         return;
@@ -117,7 +118,7 @@ public class ConfirmBuyGUI extends InventoryGUI{
                         return;
                     }
                     //concurrent check
-                    boolean claimed = ItemNoteStorage.setSoldIfOnAuction(current, p, item.getAmount(), price);
+                    boolean claimed = ItemNoteStorage.setSoldIfOnAuction(current, p, itemAmount, price);
                     if (!claimed) {
                         p.sendMessage(M.getFormatted("chat.already-sold"));
                         VaultUnlockedHook.deposit(p, price);
@@ -134,7 +135,7 @@ public class ConfirmBuyGUI extends InventoryGUI{
                     if (seller == null || !Bukkit.getOnlinePlayers().contains(seller)) return;
                     if (SettingManager.soldMessageEnabled) {
                         String itemName = current.getItemName();
-                        String amount = String.valueOf(item.getAmount());
+                        String amount = String.valueOf(itemAmount);
                         String buyer = M.formatBuyer(p.getDisplayName(), p.getUniqueId());
                         if(SettingManager.autoCollect) {
                             seller.sendMessage(M.getFormatted("chat.sold-message.auto-collect", price,
@@ -153,7 +154,7 @@ public class ConfirmBuyGUI extends InventoryGUI{
                     }
                     if (SettingManager.autoCollect && Bukkit.getPlayer(current.getPlayerUUID()) != null) {
                         AuctionHouse.getScheduler().entitySpecificScheduler(seller).run(() -> CollectSoldItemGUI.collectSoldAuction
-                                (seller, current, item.getAmount(), current.getSoldPrice()),
+                                (seller, current, itemAmount, current.getSoldPrice()),
                                 null
                         );
                     }
