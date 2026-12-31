@@ -29,6 +29,7 @@ public class ConfirmBuyGUI extends InventoryGUI{
     private final ItemStack item;
     private final AhConfiguration c;
     private final double price;
+    private boolean executed; //this is needed because GUI clicks can be throttled and the item should only be collected once
 
     public ConfirmBuyGUI(ItemNote note, AhConfiguration configuration, ItemStack item) {
         super();
@@ -80,6 +81,9 @@ public class ConfirmBuyGUI extends InventoryGUI{
         return new InventoryButton()
                 .creator(player -> ItemManager.createConfirm(price))
                 .consumer(event -> {
+                    if (executed) {
+                        return;
+                    }
                     Player p = (Player) event.getWhoClicked();
                     //check if inventory is full
                     if(p.getInventory().firstEmpty() == -1) {
@@ -125,8 +129,9 @@ public class ConfirmBuyGUI extends InventoryGUI{
                         Sounds.villagerDeny(event);
                         return;
                     }
+                    executed = true;
                     Sounds.experience(event);
-                    p.getInventory().addItem(item);
+                    p.getInventory().addItem(item.clone());
 
                     p.sendMessage(M.getFormatted("chat.purchase-auction",
                             "%seller%", M.formatSeller(current.getPlayerName(), current.getPlayerUUID()),
@@ -153,10 +158,9 @@ public class ConfirmBuyGUI extends InventoryGUI{
                         }
                     }
                     if (SettingManager.autoCollect && Bukkit.getPlayer(current.getPlayerUUID()) != null) {
-                        AuctionHouse.getScheduler().entitySpecificScheduler(seller).run(() -> CollectSoldItemGUI.collectSoldAuction
-                                (seller, current, itemAmount, current.getSoldPrice()),
-                                null
-                        );
+                        AuctionHouse.getScheduler().entitySpecificScheduler(seller).run(() -> {
+                            CollectSoldItemGUI.collectSoldAuction(seller, current, itemAmount, current.getSoldPrice());
+                        }, null);
                     }
                 });
     }
