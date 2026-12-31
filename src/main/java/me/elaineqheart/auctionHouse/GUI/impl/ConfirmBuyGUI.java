@@ -159,7 +159,9 @@ public class ConfirmBuyGUI extends InventoryGUI{
                     }
                     if (SettingManager.autoCollect && Bukkit.getPlayer(current.getPlayerUUID()) != null) {
                         AuctionHouse.getScheduler().entitySpecificScheduler(seller).run(() -> {
-                            CollectSoldItemGUI.collectSoldAuction(seller, current, itemAmount, current.getSoldPrice());
+                            if (AuctionHouseStorage.getNote(current.getNoteID()) == null || !current.isSold()) return;
+                            int amount = current.getItem().getAmount() - current.getPartiallySoldAmountLeft();
+                            CollectSoldItemGUI.collectSoldAuction(seller, current, amount, current.getSoldPrice());
                         }, null);
                     }
                 });
