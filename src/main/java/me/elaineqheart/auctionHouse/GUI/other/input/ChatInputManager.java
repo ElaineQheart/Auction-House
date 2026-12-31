@@ -37,8 +37,12 @@ public class ChatInputManager implements Listener {
         if (!activePlayers.containsKey(p)) return;
         event.setCancelled(true);
         String input = event.getMessage();
-        activePlayers.get(p).execute(p, input);
-        AuctionHouse.getScheduler().entitySpecificScheduler(p).run(() -> unregisterPlayer(p), null);
+        AuctionHouse.getScheduler().entitySpecificScheduler(p).run(() -> {
+            InputHandler handler = unregisterPlayer(p);
+            if (handler != null) {
+                handler.execute(p, input);
+            }
+        }, null);
     }
 
     @EventHandler
