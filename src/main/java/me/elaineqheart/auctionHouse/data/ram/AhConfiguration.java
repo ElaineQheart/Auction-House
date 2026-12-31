@@ -8,7 +8,7 @@ import org.bukkit.entity.Player;
 
 import java.util.*;
 
-public class AhConfiguration implements Cloneable {
+public class AhConfiguration {
 
     private static final HashMap<Player, AhConfiguration> currentConfigurations = new HashMap<>();
 
