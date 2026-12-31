@@ -45,15 +45,15 @@ public class AnvilGUIManager implements Listener {
         event.setCancelled(true);
         ItemStack paperItem = event.getInventory().getItem(0);
         assert paperItem != null;
-        if (event.getSlot() == 0) {
+        if (event.getRawSlot() == 0) {
             Sounds.breakWood(event);
             openGUI(event, "", handler, paperItem);
         }
-        if (event.getSlot() == 1) {
+        if (event.getRawSlot() == 1) {
             AnvilView view = (AnvilView) event.getView();
             view.setItem(0, ItemManager.emptyPaper); // this removes the enchantment cost for some reason
         }
-        if (event.getSlot() != 2) return;
+        if (event.getRawSlot() != 2) return;
         ItemStack resultItem = event.getCurrentItem();
         if (resultItem == null) return;
         ItemMeta meta = resultItem.getItemMeta();
