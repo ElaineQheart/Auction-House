@@ -4,6 +4,7 @@ import me.elaineqheart.auctionHouse.AuctionHouse;
 import me.elaineqheart.auctionHouse.GUI.impl.AuctionHouseGUI;
 import me.elaineqheart.auctionHouse.GUI.other.Sounds;
 import me.elaineqheart.auctionHouse.data.persistentStorage.local.SettingManager;
+import me.elaineqheart.auctionHouse.data.persistentStorage.local.data.ConfigManager;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.Player;
@@ -23,6 +24,9 @@ public class NPCListener implements Listener {
         event.setCancelled(true);
         Player p = event.getPlayer();
         Sounds.npcClick(p);
+        if (ConfigManager.bannedPlayers.checkIsBannedSendMessage(p)) {
+            return;
+        }
         AuctionHouse.getGuiManager().openGUI(new AuctionHouseGUI(p), p);
     }
 

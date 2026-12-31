@@ -5,6 +5,7 @@ import me.elaineqheart.auctionHouse.GUI.impl.AuctionHouseGUI;
 import me.elaineqheart.auctionHouse.GUI.impl.AuctionViewGUI;
 import me.elaineqheart.auctionHouse.data.persistentStorage.local.SettingManager;
 import me.elaineqheart.auctionHouse.data.persistentStorage.local.configs.M;
+import me.elaineqheart.auctionHouse.data.persistentStorage.local.data.ConfigManager;
 import me.elaineqheart.auctionHouse.data.ram.AhConfiguration;
 import me.elaineqheart.auctionHouse.data.ram.ItemNote;
 import org.bukkit.GameMode;
@@ -27,6 +28,7 @@ import org.bukkit.event.entity.EntityExplodeEvent;
 import org.bukkit.event.entity.EntityTeleportEvent;
 import org.bukkit.event.player.PlayerInteractAtEntityEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.persistence.PersistentDataType;
 
 public class DisplayListener implements Listener {
@@ -77,6 +79,9 @@ public class DisplayListener implements Listener {
             ItemNote note = UpdateDisplay.getNote(type, rank);
             if (note != null) {
                 p.playSound(p, Sound.UI_STONECUTTER_SELECT_RECIPE, 0.2f, 1);
+                if (ConfigManager.bannedPlayers.checkIsBannedSendMessage(p)) {
+                    return;
+                }
                 AhConfiguration configuration = new AhConfiguration(0, AuctionHouseGUI.Sort.defaultSort(), "", p, false);
                 AuctionHouse.getGuiManager().openGUI(new AuctionViewGUI(note, configuration, 0, AhConfiguration.View.AUCTION_HOUSE), p);
             }
@@ -88,6 +93,7 @@ public class DisplayListener implements Listener {
     @EventHandler(priority = EventPriority.HIGHEST) // open the auction house when interacting directly with the blocks of the display
     public void onBlockInteract(PlayerInteractEvent event) {
         if (event.getAction() != org.bukkit.event.block.Action.RIGHT_CLICK_BLOCK) return;
+        if (EquipmentSlot.OFF_HAND.equals(event.getHand())) return;
         if (event.getClickedBlock() == null) return;
 
         Location loc = event.getClickedBlock().getLocation();
@@ -119,6 +125,9 @@ public class DisplayListener implements Listener {
             ItemNote note = UpdateDisplay.getNote(type, rank);
             if (note != null) {
                 p.playSound(p, Sound.UI_STONECUTTER_SELECT_RECIPE, 0.2f, 1);
+                if (ConfigManager.bannedPlayers.checkIsBannedSendMessage(p)) {
+                    return;
+                }
                 AhConfiguration configuration = new AhConfiguration(0, AuctionHouseGUI.Sort.defaultSort(), "", p, false);
                 AuctionHouse.getGuiManager().openGUI(new AuctionViewGUI(note, configuration, 0, AhConfiguration.View.AUCTION_HOUSE), p);
             }
