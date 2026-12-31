@@ -24,9 +24,6 @@ public class NPCListener implements Listener {
         event.setCancelled(true);
         Player p = event.getPlayer();
         Sounds.npcClick(p);
-        if (ConfigManager.bannedPlayers.checkIsBannedSendMessage(p)) {
-            return;
-        }
         AuctionHouse.getGuiManager().openGUI(new AuctionHouseGUI(p), p);
     }
 

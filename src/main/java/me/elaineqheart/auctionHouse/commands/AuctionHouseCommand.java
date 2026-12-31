@@ -56,9 +56,6 @@ public class AuctionHouseCommand implements CommandExecutor, TabCompleter {
 
         if(commandSender instanceof Player p){
             if(strings.length==0) {
-                if(ConfigManager.bannedPlayers.checkIsBannedSendMessage(p)) {
-                    return true;
-                }
                 AuctionHouse.getGuiManager().openGUI(new AuctionHouseGUI(p), p);
             }
             if(strings.length==1 && strings[0].equals(M.getFormatted("commands.about"))) {
@@ -94,9 +91,6 @@ public class AuctionHouseCommand implements CommandExecutor, TabCompleter {
                 p.sendMessage(M.getFormatted("command-feedback.search-usage"));
             }
             if(strings.length==2 && strings[0].equals(M.getFormatted("commands.search"))) {
-                if(ConfigManager.bannedPlayers.checkIsBannedSendMessage(p)) {
-                    return true;
-                }
                 AhConfiguration conf = AhConfiguration.getInstance(p);
                 if (strings[1].equals(M.getFormatted("commands.search-cancel"))) {
                     conf.setCurrentSearch("");
@@ -112,6 +106,7 @@ public class AuctionHouseCommand implements CommandExecutor, TabCompleter {
                             || strings[0].equals(M.getFormatted("commands.bid")) && SettingManager.BIDAuctions)) {
                 boolean isBIDAuction = strings[0].equals(M.getFormatted("commands.bid"));
                 if(ConfigManager.bannedPlayers.checkIsBannedSendMessage(p)) {
+                    Sounds.createAuction(p);
                     return true;
                 }
                 if(AuctionHouseStorage.getNumberOfAuctions(p.getUniqueId()) >= ConfigManager.permissions.getAuctionSlots(p)) {
@@ -222,9 +217,6 @@ public class AuctionHouseCommand implements CommandExecutor, TabCompleter {
                 try {
                     note = AuctionHouseStorage.getNote(UUID.fromString(strings[1]));
                 } catch (IllegalArgumentException e) {
-                    return true;
-                }
-                if(ConfigManager.bannedPlayers.checkIsBannedSendMessage(p)) {
                     return true;
                 }
                 if (note == null

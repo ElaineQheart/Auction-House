@@ -79,9 +79,6 @@ public class DisplayListener implements Listener {
             ItemNote note = UpdateDisplay.getNote(type, rank);
             if (note != null) {
                 p.playSound(p, Sound.UI_STONECUTTER_SELECT_RECIPE, 0.2f, 1);
-                if (ConfigManager.bannedPlayers.checkIsBannedSendMessage(p)) {
-                    return;
-                }
                 AhConfiguration configuration = new AhConfiguration(0, AuctionHouseGUI.Sort.defaultSort(), "", p, false);
                 AuctionHouse.getGuiManager().openGUI(new AuctionViewGUI(note, configuration, 0, AhConfiguration.View.AUCTION_HOUSE), p);
             }
@@ -125,9 +122,6 @@ public class DisplayListener implements Listener {
             ItemNote note = UpdateDisplay.getNote(type, rank);
             if (note != null) {
                 p.playSound(p, Sound.UI_STONECUTTER_SELECT_RECIPE, 0.2f, 1);
-                if (ConfigManager.bannedPlayers.checkIsBannedSendMessage(p)) {
-                    return;
-                }
                 AhConfiguration configuration = new AhConfiguration(0, AuctionHouseGUI.Sort.defaultSort(), "", p, false);
                 AuctionHouse.getGuiManager().openGUI(new AuctionViewGUI(note, configuration, 0, AhConfiguration.View.AUCTION_HOUSE), p);
             }

@@ -3,6 +3,7 @@ package me.elaineqheart.auctionHouse.GUI;
 import me.elaineqheart.auctionHouse.GUI.impl.AuctionHouseGUI;
 import me.elaineqheart.auctionHouse.GUI.impl.MyAuctionsGUI;
 import me.elaineqheart.auctionHouse.GUI.impl.MyBidsGUI;
+import me.elaineqheart.auctionHouse.data.persistentStorage.local.data.ConfigManager;
 import me.elaineqheart.auctionHouse.data.ram.AhConfiguration;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -27,6 +28,10 @@ public class GUIManager {
 
     public void openGUI(InventoryGUI gui, Player player) {
         if (autoclickerDetected(player)) return;
+
+        if (ConfigManager.bannedPlayers.checkIsBannedSendMessage(player)) {
+            return;
+        }
 
         this.registerHandledInventory(gui.getInventory(), gui);
         player.openInventory(gui.getInventory());
