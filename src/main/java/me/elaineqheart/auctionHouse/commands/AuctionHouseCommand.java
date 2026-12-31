@@ -106,7 +106,6 @@ public class AuctionHouseCommand implements CommandExecutor, TabCompleter {
                             || strings[0].equals(M.getFormatted("commands.bid")) && SettingManager.BIDAuctions)) {
                 boolean isBIDAuction = strings[0].equals(M.getFormatted("commands.bid"));
                 if(ConfigManager.bannedPlayers.checkIsBannedSendMessage(p)) {
-                    Sounds.createAuction(p);
                     return true;
                 }
                 if(AuctionHouseStorage.getNumberOfAuctions(p.getUniqueId()) >= ConfigManager.permissions.getAuctionSlots(p)) {
